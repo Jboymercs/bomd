@@ -1,12 +1,17 @@
 package com.dungeon_additions.da.entity;
 
 import com.dungeon_additions.da.config.ModConfig;
+import com.dungeon_additions.da.entity.desert_dungeon.EntityDesertBase;
 import com.dungeon_additions.da.entity.pathing.MobGroundNavigate;
 import com.dungeon_additions.da.init.ModItems;
 import com.dungeon_additions.da.init.ModPotions;
 import com.dungeon_additions.da.items.ItemTreasureBag;
+import com.dungeon_additions.da.util.AzFightUtils;
 import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.ServerScaleUtil;
+import com.dungeon_additions.da.util.damage.ModDamageSource;
+import mod.azure.azurelib.hitbox.AzHitboxes;
+import mod.azure.azurelib.hitbox.AzOrientedBox;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
@@ -28,10 +33,12 @@ import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.pathfinding.PathNavigate;
+import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -494,6 +501,68 @@ public abstract class EntityAbstractBase extends EntityCreature {
         @Override
         public int compareTo(TimedEvent event) {
             return event.ticks < ticks ? 1 : -1;
+        }
+    }
+
+    public double getForwardSpeed() {
+        double yaw = Math.toRadians(renderYawOffset);
+        return (-Math.sin(yaw) * motionX + Math.cos(yaw) * motionZ) * 20;
+    }
+
+    public double getStrafeSpeed() {
+        double yaw = Math.toRadians(renderYawOffset);
+        return -(Math.cos(yaw) * motionX + Math.sin(yaw) * motionZ) * 20;
+    }
+
+    public void attackEntityWithHitBox(String hitBoxName, int time, float inflateAmount, String damageSourceType, boolean disablesShields, float damage, float knockBack) {
+        this.attackEntityWithHitBox(hitBoxName, time, inflateAmount, damageSourceType, disablesShields, damage, knockBack, 0);
+    }
+
+    public void attackEntityWithHitBox(String hitBoxName, int time, float inflateAmount, String damageSourceType, boolean disablesShields, float damage, float knockBack, float falterVal) {
+        AzOrientedBox mace_head = AzHitboxes.getWorldBox(this, hitBoxName);
+        for(int i = 0; i <= time; i += 1) {
+            addEvent(()-> {
+                if(mace_head != null) {
+                    AzOrientedBox box = mace_head.inflate(inflateAmount);
+                    for(EntityLivingBase base : world.getEntitiesWithinAABB(EntityLivingBase.class, box.bounds(), e -> !(e instanceof EntityDesertBase) && !e.getIsInvulnerable())) {
+                        if (base != null) {
+                            if (box.intersects(base.getEntityBoundingBox())) {
+                                DamageSource source;
+                                if(disablesShields) {
+                                    source = ModDamageSource.builder().type(damageSourceType).directEntity(this).disablesShields().build();
+                                } else {
+                                    source = ModDamageSource.builder().type(damageSourceType).directEntity(this).build();
+                                }
+                                AzFightUtils.handleAzImpact(base, (e) -> damage, this, source, knockBack, 0, falterVal);
+                            }
+                        }
+                    }
+                }
+            }, i);
+        }
+    }
+
+    public void attackEntityWithHitBox(String hitBoxName, int time, float inflateAmount, String damageSourceType, boolean disablesShields, float damage, float knockBack, float falterVal, Potion potionEffect, int amplifier, int potionTime) {
+        AzOrientedBox mace_head = AzHitboxes.getWorldBox(this, hitBoxName);
+        for(int i = 0; i <= time; i += 1) {
+            addEvent(()-> {
+                if(mace_head != null) {
+                    AzOrientedBox box = mace_head.inflate(inflateAmount);
+                    for(EntityLivingBase base : world.getEntitiesWithinAABB(EntityLivingBase.class, box.bounds(), e -> !(e instanceof EntityDesertBase) && !e.getIsInvulnerable())) {
+                        if (base != null) {
+                            if (box.intersects(base.getEntityBoundingBox())) {
+                                DamageSource source;
+                                if(disablesShields) {
+                                    source = ModDamageSource.builder().type(damageSourceType).directEntity(this).disablesShields().build();
+                                } else {
+                                    source = ModDamageSource.builder().type(damageSourceType).directEntity(this).build();
+                                }
+                                AzFightUtils.handleAzImpact(base, (e) -> damage, this, source, knockBack, 0, potionEffect, amplifier, potionTime, falterVal);
+                            }
+                        }
+                    }
+                }
+            }, i);
         }
     }
 }

@@ -53,6 +53,7 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
     private final String ANIM_LEAF_STRIKE = "leaf_blade";
     private final String ANIM_DEATH = "death";
     private final String ANIM_SUMMON = "spawn";
+    private final String ANIM_IDLE_SPAWN = "idle_spawn";
 
     private Consumer<EntityLivingBase> prevAttacks;
     private final DaEntityAnimDispatcher animator = new DaEntityAnimDispatcher(this, false);
@@ -61,6 +62,7 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
         super(worldIn);
         this.setImmovable(true);
         this.setNoGravity(true);
+        this.setIdleSpawn(true);
         this.iAmBossMob = true;
         this.falter_immune = true;
         this.hemorrhage_resistance = 0.94F;
@@ -70,6 +72,7 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
         super(worldIn);
         this.setImmovable(true);
         this.setNoGravity(true);
+        this.setIdleSpawn(true);
         this.iAmBossMob = true;
         this.timesUsed = timesUsed;
         this.timesUsed++;
@@ -81,6 +84,7 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
     public void onSummonBoss(BlockPos offset) {
         this.setSpawnLocation(offset);
         this.setSetSpawnLoc(true);
+        this.setIdleSpawn(true);
     }
 
     @Override
@@ -95,11 +99,15 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
     @Override
     public void updateAnimations() {
         if(this.isDeathState()) {
-            animator.setStateAnim(ANIM_DEATH);
+            animator.performAttack(ANIM_DEATH);
         }
 
         if(!this.isFightMode() && !this.isDeathState()) {
-            animator.setCustomUpperIdle(ANIM_IDLE_TARGET);
+            if(this.isIdleSpawn()) {
+                animator.setCustomUpperIdle(ANIM_IDLE_SPAWN);
+            } else {
+                animator.setCustomUpperIdle(ANIM_IDLE_TARGET);
+            }
         }
     }
 
@@ -125,6 +133,10 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
                     }
                 }
             }
+
+            if(this.getAttackTarget() != null && ticksExisted > 40 && this.isIdleSpawn()) {
+                this.undoIdle();
+            }
         }
 
         this.motionY = 0;
@@ -134,6 +146,15 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
 
     }
 
+    private void undoIdle() {
+        this.setIdleSpawn(false);
+        this.setFightMode(true);
+        animator.performAttack(ANIM_SUMMON);
+        addEvent(()-> {
+            this.setFightMode(false);
+        }, 40);
+    }
+
 
 
     @Override
@@ -141,7 +162,7 @@ public class EntityVoidBlossom extends EntityAbstractVoidBlossom implements IAtt
         double distance = Math.sqrt(distanceSq);
         int cooldown_degradation = MobConfig.blossom_degradation_cooldown * playersNearbyAmount;
         double HealthChange = this.getHealth() / this.getMaxHealth();
-        if(!this.isFightMode()) {
+        if(!this.isFightMode() && !this.isIdleSpawn()) {
             List<Consumer<EntityLivingBase>> attacksMelee = new ArrayList<>(Arrays.asList(spikeAttack, spikeWave, leafAttack, sporeBomb, summonMinion));
             double[] weights = {
                     (distance < 25 && prevAttacks != spikeAttack) ? distance * 0.02 : 0, // Spike Attack Simple

@@ -22,10 +22,10 @@ public class RenderBlueWave extends AzEntityRenderer<EntityBlueWave> {
         super(AzEntityRendererConfig.<EntityBlueWave>builder($ -> MODEL_RESLOC, entity ->
                                 entity.isPurpleStyle() ? TEXTURE_PURPLE : entity.isFlameStyle() ? TEXTURE_ORANGE :
                                         entity.isRedStyle() ? TEXTURE_RED : TEXTURE_BLUE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_BLUE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_ORANGE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_PURPLE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_RED))
+                .setRenderType(entity -> entity.isPurpleStyle() ? RenderType.entityTranslucent(TEXTURE_PURPLE) : entity.isFlameStyle() ?
+                        RenderType.entityTranslucent(TEXTURE_ORANGE) : entity.isRedStyle() ? RenderType.entityTranslucent(TEXTURE_RED) : RenderType.entityTranslucent(TEXTURE_BLUE))
+                .setTranslucencySorting(true)
+                        .addRenderLayer(new AzAutoGlowingLayer<>())
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();
@@ -33,7 +33,6 @@ public class RenderBlueWave extends AzEntityRenderer<EntityBlueWave> {
                         })
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("wave", true, false))
-                        .addRenderLayer(new AzAutoGlowingLayer<>())
                         .setShadowRadius(0F)
                         .build()
                 , renderManager);

@@ -34,19 +34,24 @@
 					]
 				},
 				{
-					"name": "LLeg",
+					"name": "LegGroup",
 					"parent": "LowerTorso",
-					"pivot": [2, 13, 0],
-					"cubes": [
-						{"origin": [0, 0, -2], "size": [4, 13, 4], "uv": [26, 35]}
-					]
+					"pivot": [0, 13, 0]
 				},
 				{
 					"name": "Rleg",
-					"parent": "LowerTorso",
+					"parent": "LegGroup",
 					"pivot": [-2, 13, 0],
 					"cubes": [
 						{"origin": [-4, 0, -2], "size": [4, 13, 4], "uv": [26, 35], "mirror": true}
+					]
+				},
+				{
+					"name": "LLeg",
+					"parent": "LegGroup",
+					"pivot": [2, 13, 0],
+					"cubes": [
+						{"origin": [0, 0, -2], "size": [4, 13, 4], "uv": [26, 35]}
 					]
 				},
 				{

@@ -386,6 +386,7 @@ public class ClientProxy extends CommonProxy{
         AzItemRendererRegistry.register(ModItems.BLOODY_SWORD_SPEAR, RenderBloodySwordSpear::new);
         AzItemRendererRegistry.register(ModItems.CHAMPION_AXE, RenderChampionAxe::new);
         AzItemRendererRegistry.register(ModItems.CRYSTAL_WAVE_PROJ, RenderCrystalWave::new);
+        AzItemRendererRegistry.register(ModItems.COLOSSUS_MACE, RenderColossusMace::new);
         AzItemRendererRegistry.register(ModItems.YELLOW_WAVE_PROJ, RenderYellowWave::new);
         AzItemRendererRegistry.register(ModItems.DARK_METAL_SHIELD, RenderDarkShield::new);
         AzItemRendererRegistry.register(ModItems.DARK_SICLE, RenderDarkSicle::new);

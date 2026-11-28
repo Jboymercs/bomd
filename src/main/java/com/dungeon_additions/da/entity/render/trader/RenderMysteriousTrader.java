@@ -52,11 +52,11 @@ public class RenderMysteriousTrader extends AzEntityRenderer<EntityMysteriousTra
                                     ItemStack itemStack,
                                     EntityMysteriousTrader animatable
                             ) {
-                                context.poseStack().mulPose(Vector3f.XP.rotationDegrees(90));
+                                context.poseStack().mulPose(Vector3f.XP.rotationDegrees(-75));
                                 context.poseStack().mulPose(Vector3f.YP.rotationDegrees(0));
                                 context.poseStack().mulPose(Vector3f.ZP.rotationDegrees(0f));
-                                context.poseStack().translate(0D, -0.1D, 0D);
-                                context.poseStack().scale(0.75f, 0.75f, 0.75f);
+                                context.poseStack().translate(0D, 0.02D, 0D);
+                                context.poseStack().scale(0.9f, 0.9f, 0.9f);
                                 super.renderItemForBone(context, bone, itemStack, animatable);
                             }
                         })
@@ -68,7 +68,7 @@ public class RenderMysteriousTrader extends AzEntityRenderer<EntityMysteriousTra
 
                         .setAnimatorProvider(() -> new MysteriousTraderAnimator("mysterious_trader"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.25F)
+                        .setShadowRadius(0.45F)
                         .build()
                 , renderManager);
     }

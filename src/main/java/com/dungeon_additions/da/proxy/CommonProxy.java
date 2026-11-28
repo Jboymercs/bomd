@@ -3,6 +3,7 @@ package com.dungeon_additions.da.proxy;
 import com.dungeon_additions.da.Main;
 import com.dungeon_additions.da.animation.AnimationMessage;
 import com.dungeon_additions.da.blocks.BlockLeaveBase;
+import com.dungeon_additions.da.event.EventAzHitBoxHandler;
 import com.dungeon_additions.da.event.EventSwordResistance;
 import com.dungeon_additions.da.integration.BaublesIntegration;
 import com.dungeon_additions.da.packets.*;
@@ -26,6 +27,7 @@ public class CommonProxy{
 
     public void init() {
         MinecraftForge.EVENT_BUS.register(new EventSwordResistance());
+        MinecraftForge.EVENT_BUS.register(new EventAzHitBoxHandler());
         int packetId = 0;
         Main.network = NetworkRegistry.INSTANCE.newSimpleChannel(ModReference.CHANNEL_NETWORK_NAME);
         Main.network.registerMessage(MessageModParticles.MessageHandler.class, MessageModParticles.class, packetId++, Side.CLIENT);

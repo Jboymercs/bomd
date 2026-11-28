@@ -446,12 +446,18 @@ public class EntityVoidiant extends EntityEndBase implements IAttack, IDirection
 
     @Override
     public void updateAnimations() {
-        if(this.isIdleState()) {
-            animator.setStateAnim(ANIM_IDLE_STATE, true);
-        }
-        if(!this.isFullBodyUsage() && !this.isIdleState()) {
-            boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
-            animator.handleIdleStates(isMovingOnGround);
+        if(!this.isFullBodyUsage()) {
+            if (this.isIdleState()) {
+                animator.setCustomLowerIdle(ANIM_IDLE_STATE);
+            }
+            if (!this.isIdleState()) {
+                boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
+                if(isMovingOnGround) {
+                    animator.setCustomLowerIdle(ANIM_WALK);
+                } else {
+                    animator.setCustomLowerWalk(ANIM_IDLE);
+                }
+            }
         }
     }
 

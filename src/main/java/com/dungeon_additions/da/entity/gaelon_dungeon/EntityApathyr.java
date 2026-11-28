@@ -908,7 +908,8 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
         this.lockLook = true;
         this.setIdleState(false);
         this.setIdleAwake(true);
-        animator.setStateAnim(ANIM_IDLE_AWAKE);
+        this.setFullBodyUsage(true);
+        animator.performAttack(ANIM_IDLE_AWAKE);
         addEvent(()-> this.playSound(SoundsHandler.APATHYR_AWAKEN, 1.5f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f)), 10);
         addEvent(()-> this.playSound(SoundsHandler.APATHYR_STEP, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f)), 30);
         addEvent(()-> this.playSound(SoundsHandler.OBSIDILITH_SHIELD, 0.7f, 0.4f / (rand.nextFloat() * 0.4f + 0.2f)), 100);
@@ -916,6 +917,7 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
         addEvent(()-> this.playSound(SoundsHandler.OBSIDILITH_SHIELD, 0.7f, 0.6f / (rand.nextFloat() * 0.4f + 0.2f)), 120);
         addEvent(()-> this.playSound(SoundsHandler.APATHYR_SWING, 1.25f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f)), 170);
         addEvent(()-> {
+            this.setFullBodyUsage(false);
             this.setIdleAwake(false);
             this.setImmovable(false);
             this.lockLook = false;
@@ -931,7 +933,7 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
     public int startAttack(EntityLivingBase target, float distanceSq, boolean strafingBackwards) {
         double distance = Math.sqrt(distanceSq);
         double healthFac = this.getHealth() / this.getMaxHealth();
-        if(!this.isFightMode() && coolDownTime <= 0 && !this.isIdleState() && !this.isIdleAwake() && !this.isDeathState()) {
+        if(!this.isFightMode() && coolDownTime <= 0 && !this.isIdleState() && !this.isIdleAwake() && !this.isDeathState() && !this.isTeleportGhost()) {
             List<Consumer<EntityLivingBase>> attacksMelee = new ArrayList<>(Arrays.asList(upper_swing, jab_attack, push, swing, cast_arm_swipe, grab_attack, jump_attack, super_dash, cast_fast_projectile, teleport_ghost, cast_storm, cast_spike_spell));
             this.setSecondary(false);
             this.setTertiary(false);
@@ -1003,7 +1005,6 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
     };
 
     private final Consumer<EntityLivingBase> teleport_ghost = (target) -> {
-        this.setFightMode(true);
         this.setTeleportGhost(true);
 
         addEvent(()-> {
@@ -1022,7 +1023,6 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
 
         addEvent(()-> {
             this.setTeleportGhost(false);
-            this.setFightMode(false);
         }, 20);
     };
 
@@ -2264,7 +2264,7 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
     @Override
     public void updateAnimations() {
         if(this.isIdleState() && !this.isIdleAwake()) {
-            animator.setStateAnim(ANIM_IDLE_STATE, true);
+            animator.setCustomUpperIdle(ANIM_IDLE_STATE);
         }
         if(!this.isIdleAwake() && !this.isIdleState() && !this.isDeathState() && !this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
@@ -2397,7 +2397,7 @@ public class EntityApathyr extends EntityGaelonBase implements IAttack, IScreenS
         }
         this.setImmovable(true);
         this.setDeathState(true);
-        animator.setStateAnim(ANIM_DEATH_ANIMATION);
+        animator.performAttack(ANIM_DEATH_ANIMATION);
         this.lockLook = true;
         //death sound
         addEvent(()-> this.playSound(SoundsHandler.APATHYR_DEATH, 1.25f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f)), 5);

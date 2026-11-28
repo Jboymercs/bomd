@@ -144,6 +144,7 @@ public class EntityEnderphriteGauntlet extends EntityEndBase implements IAttack,
     public void onUpdate() {
         super.onUpdate();
         this.shakeTime--;
+        this.moveAnalysis.update();
         if(!world.isRemote) {
             if(teleport_cooldown >= 0) {
                 teleport_cooldown--;
@@ -369,7 +370,7 @@ public class EntityEnderphriteGauntlet extends EntityEndBase implements IAttack,
         if(!this.isFightMode()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             if(isMovingOnGround) {
-                animator.setCustomUpperWalk(ANIM_WALK);
+                animator.setCustomUpperIdle(ANIM_WALK);
             } else {
                 animator.setCustomUpperIdle(ANIM_IDLE);
             }

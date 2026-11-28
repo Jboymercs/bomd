@@ -5,9 +5,11 @@ import com.dungeon_additions.da.animation.AzLib.DaEntityAnimDispatcher;
 import com.dungeon_additions.da.entity.EntityAbstractBase;
 import com.dungeon_additions.da.entity.desert_dungeon.EntityDesertBase;
 import com.dungeon_additions.da.entity.desert_dungeon.boss.colossus.ActionColossusMaceSlam;
+import com.dungeon_additions.da.util.AzFightUtils;
 import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.damage.ModDamageSource;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import mod.azure.azurelib.hitbox.*;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
@@ -16,10 +18,13 @@ import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.lwjgl.Sys;
 
-public class EntitySummonedMace extends EntityDesertBase {
+public class EntitySummonedMace extends EntityDesertBase implements AzHitboxHolder {
 
     private static final DataParameter<Boolean> MELEE_VARIATION = EntityDataManager.createKey(EntitySummonedMace.class, DataSerializers.BOOLEAN);
     private EntityPlayer player;
@@ -59,11 +64,6 @@ public class EntitySummonedMace extends EntityDesertBase {
         this.noClip = true;
         this.setImmovable(true);
         this.setMeleeVariation(isMeleeVariant);
-        if(isMeleeVariant) {
-            animator.setStateAnim(ANIM_MACE_SWING);
-        } else {
-            animator.setStateAnim(ANIM_MACE_SLAM);
-        }
         this.setNoAI(true);
         this.damageIn = damageIn;
         this.ownerIn = ownerInIn;
@@ -77,16 +77,20 @@ public class EntitySummonedMace extends EntityDesertBase {
             this.setSize(1f, 4.5f);
         }
         this.setMeleeVariation(isMeleeVariant);
-        if(isMeleeVariant) {
-            animator.setStateAnim(ANIM_MACE_SWING);
-        } else {
-            animator.setStateAnim(ANIM_MACE_SLAM);
-        }
         this.noClip = true;
         this.setImmovable(true);
         this.setNoAI(true);
         this.player = player;
         this.damageIn = damageIn;
+    }
+
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("MaceHand", h -> h.anchor().size(16, 16, 30).offset(0, 0, -20).inflate(6))
+            .keepEntityBox(false).build();
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
     }
 
     @Override
@@ -123,6 +127,17 @@ public class EntitySummonedMace extends EntityDesertBase {
     }
 
     @Override
+    public void updateAnimations() {
+        if(this.isMeleeVariation()) {
+            animator.setStateAnim(ANIM_MACE_SWING);
+        } else {
+            animator.setStateAnim(ANIM_MACE_SLAM);
+        }
+    }
+
+    private int hit_delay = 0;
+
+    @Override
     public void onUpdate() {
         super.onUpdate();
         this.motionX = 0;
@@ -131,6 +146,7 @@ public class EntitySummonedMace extends EntityDesertBase {
         this.rotationPitch = 0;
         this.rotationYawHead = 0;
         this.renderYawOffset = 0;
+        this.hit_delay--;
 
         if(ticksExisted == 2) {
             this.playSound(SoundsHandler.COLOSSUS_SUMMON_MACE, 1f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
@@ -138,42 +154,28 @@ public class EntitySummonedMace extends EntityDesertBase {
 
         if(!world.isRemote) {
             if(this.isMeleeVariation()) {
+                    if(ticksExisted == 27 || ticksExisted == 30  || ticksExisted == 34) {
+                        this.playSound(SoundsHandler.COLOSSUS_SWING, 0.7f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
+                    }
 
+                if(ticksExisted >= 26 && ticksExisted <= 40 && hit_delay <= 0)  {
+                    AzOrientedBox mace_head = AzHitboxes.getWorldBox(this, "MaceHand");
                     EntityLivingBase baseIn = this;
                     if(player != null) {
                         baseIn = player;
                     }
-
-                    if(ticksExisted == 27) {
-                        Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(0, 1.2, 2)));
-                        DamageSource source = ModDamageSource.builder().type(player != null ? ModDamageSource.MAGIC : ModDamageSource.PLAYER).directEntity(baseIn).disablesShields().build();
-                        float damage =(float) (damageIn);
-                        this.playSound(SoundsHandler.COLOSSUS_SWING, 0.7f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-                        ModUtils.handleAreaImpact(1.75f, (e) -> damage, this, offset, source, 1.3f, 0, false, 0.4F);
+                    if(mace_head != null) {
+                        for(EntityLivingBase base : world.getEntitiesWithinAABB(EntityLivingBase.class, mace_head.bounds(), e -> !(e instanceof EntityDesertBase) && !e.getIsInvulnerable())) {
+                            if(base != null) {
+                                if(mace_head.intersects(base.getEntityBoundingBox())) {
+                                    DamageSource source = ModDamageSource.builder().type(player != null ? ModDamageSource.MAGIC : ModDamageSource.PLAYER).directEntity(baseIn).disablesShields().build();
+                                    float damage =(float) (damageIn);
+                                    AzFightUtils.handleAzImpact(base, (e) -> damage, this, source, 1.3F, 0, 0.4F);
+                                    this.hit_delay = 2;
+                                }
+                            }
+                        }
                     }
-
-                    if(ticksExisted == 30) {
-                        Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(-2, 1.2, 0)));
-                        DamageSource source = ModDamageSource.builder().type(player != null ? ModDamageSource.MAGIC : ModDamageSource.PLAYER).directEntity(baseIn).disablesShields().build();
-                        float damage =(float) (damageIn);
-                        this.playSound(SoundsHandler.COLOSSUS_SWING, 0.7f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-                        ModUtils.handleAreaImpact(1.75f, (e) -> damage, this, offset, source, 1.3f, 0, false, 0.4F);
-                    }
-
-                    if(ticksExisted == 32) {
-                        Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(0, 1.2, -2)));
-                        DamageSource source = ModDamageSource.builder().type(player != null ? ModDamageSource.MAGIC : ModDamageSource.PLAYER).directEntity(baseIn).disablesShields().build();
-                        float damage =(float) (damageIn);
-                        this.playSound(SoundsHandler.COLOSSUS_SWING, 0.7f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-                        ModUtils.handleAreaImpact(1.75f, (e) -> damage, this, offset, source, 1.3f, 0, false, 0.4F);
-                    }
-
-                    if(ticksExisted == 34) {
-                        Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(2, 1.2, 0)));
-                        DamageSource source = ModDamageSource.builder().type(player != null ? ModDamageSource.MAGIC : ModDamageSource.PLAYER).directEntity(baseIn).disablesShields().build();
-                        float damage =(float) (damageIn);
-                        this.playSound(SoundsHandler.COLOSSUS_SWING, 0.7f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-                        ModUtils.handleAreaImpact(1.75f, (e) -> damage, this, offset, source, 1.3f, 0, false, 0.4F);
                 }
 
                 if(ticksExisted > 49) {

@@ -178,7 +178,6 @@ public class EntityAegyptianWarlord extends EntitySharedDesertBoss implements IA
 
     private void startSummonSetUp() {
         this.setSummon(true);
-        animator.setStateAnim(ANIM_SUMMON);
         this.setFullBodyUsage(true);
         this.setImmovable(true);
         addEvent(()-> {
@@ -366,7 +365,7 @@ public class EntityAegyptianWarlord extends EntitySharedDesertBoss implements IA
 
     private void doPhaseTransition() {
         this.setPhaseAnim(true);
-        animator.setStateAnim(ANIM_PHASE_TRANSITION);
+        animator.performAttack(ANIM_PHASE_TRANSITION);
         this.setFullBodyUsage(true);
         this.setFightMode(true);
         this.setImmovable(true);
@@ -793,6 +792,9 @@ public class EntityAegyptianWarlord extends EntitySharedDesertBoss implements IA
     public void updateAnimations() {
         if(this.isShielded()) {
             animator.setStateAnim(ANIM_SHIELDED, true);
+        }
+        if(this.isSummon()) {
+            animator.performAttack(ANIM_SUMMON);
         }
         boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
         if(!this.isSummon() && !this.isShielded() && !this.isPhaseAnim()) {

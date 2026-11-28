@@ -23,9 +23,11 @@ import net.minecraft.world.World;
 public class EntityPyre extends EntityAbstractBase implements IScreenShake {
 
     private static final DataParameter<Boolean> SHAKING = EntityDataManager.createKey(EntityPyre.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> CRACKED = EntityDataManager.createKey(EntityPyre.class, DataSerializers.BOOLEAN);
     public void setShaking(boolean value) {this.dataManager.set(SHAKING, Boolean.valueOf(value));}
     public boolean isShaking() {return this.dataManager.get(SHAKING);}
-    public boolean isCracked = false;
+    public void setCracked(boolean value) {this.dataManager.set(CRACKED, Boolean.valueOf(value));}
+    public boolean isCracked() {return this.dataManager.get(CRACKED);}
 
     public boolean isParticleSet = false;
     private int shakeTime = 0;
@@ -46,12 +48,14 @@ public class EntityPyre extends EntityAbstractBase implements IScreenShake {
     @Override
     public void writeEntityToNBT(NBTTagCompound nbt) {
         nbt.setBoolean("Shaking", this.isShaking());
+        nbt.setBoolean("Cracked", this.isCracked());
         super.writeEntityToNBT(nbt);
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound nbt) {
         this.setShaking(nbt.getBoolean("Shaking"));
+        this.setCracked(nbt.getBoolean("Cracked"));
         super.readEntityFromNBT(nbt);
     }
 
@@ -59,6 +63,7 @@ public class EntityPyre extends EntityAbstractBase implements IScreenShake {
     public void entityInit() {
         super.entityInit();
         this.dataManager.register(SHAKING, Boolean.valueOf(false));
+        this.dataManager.register(CRACKED, Boolean.valueOf(false));
     }
 
     @Override
@@ -98,7 +103,7 @@ public class EntityPyre extends EntityAbstractBase implements IScreenShake {
         this.setFightMode(true);
         this.playSound(SoundEvents.ITEM_FIRECHARGE_USE, 1.0f, 0.9f);
 
-        addEvent(()-> this.isCracked = true, 126);
+        addEvent(()-> this.setCracked(true), 126);
         addEvent(()-> {
             this.setShaking(true);
             this.shakeTime = 40;
@@ -137,7 +142,7 @@ public class EntityPyre extends EntityAbstractBase implements IScreenShake {
 
     @Override
     public int getBrightnessForRender() {
-        if(this.isCracked) {
+        if(this.isCracked()) {
             return Math.min(super.getBrightnessForRender() + 30, 200);
         }
         return super.getBrightnessForRender();

@@ -26,8 +26,8 @@ public class MysteriousTraderAnimator extends DaEntityAnimator<EntityMysteriousT
 
         // Where the entity is looking, relative to its body, in degrees.
         float bodyYaw = ModUtils.rotLerp(partialTicks, entity.prevRenderYawOffset, entity.renderYawOffset);
-        float headYaw = MathHelper.wrapDegrees(ModUtils.rotLerp(partialTicks, entity.prevRotationYawHead, entity.rotationYawHead) - bodyYaw);
-        float headPitch = ModUtils.lerp(partialTicks, entity.prevRotationPitch, entity.rotationPitch);
+        float headYaw = -MathHelper.wrapDegrees(ModUtils.rotLerp(partialTicks, entity.prevRotationYawHead, entity.rotationYawHead) - bodyYaw);
+        float headPitch = -ModUtils.lerp(partialTicks, entity.prevRotationPitch, entity.rotationPitch);
         AzBoneSnapshot initial = head.getInitialAzSnapshot();
         if(!entity.isNodNo()) {
             head.setRotX(initial.getRotX() + headPitch * ((float) Math.PI / 180F));

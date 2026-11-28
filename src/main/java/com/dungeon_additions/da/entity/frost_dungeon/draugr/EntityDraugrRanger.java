@@ -252,12 +252,12 @@ public class EntityDraugrRanger extends EntityFrostBase implements IAttack {
                 boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
                 if(isMovingOnGround) {
                     if(!this.isFightMode()) {
-                        animator.setCustomUpperWalk(ANIM_WALK_UPPER);
+                    //    animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                     }
-                    animator.setCustomLowerWalk(ANIM_WALK);
+                   // animator.setCustomLowerWalk(ANIM_WALK);
                 } else {
                     if(!this.isFightMode()) {
-                        animator.setCustomUpperIdle(ANIM_MODEL_ADJUST);
+                      //  animator.setCustomUpperIdle(ANIM_MODEL_ADJUST);
                     }
                     animator.setCustomLowerIdle(ANIM_IDLE);
                 }

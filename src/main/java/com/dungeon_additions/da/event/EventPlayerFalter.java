@@ -21,6 +21,7 @@ import com.dungeon_additions.da.util.PlayerFalterUtils;
 import com.dungeon_additions.da.util.PlayerRohCorruptionUtils;
 import com.dungeon_additions.da.util.player.PlayerMeleeAttack;
 import com.google.common.collect.Multimap;
+import mod.azure.azurelib.hitbox.*;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
@@ -41,6 +42,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.Sys;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Mod.EventBusSubscriber
@@ -186,12 +188,16 @@ public class EventPlayerFalter {
                 Entity closestEntity = doesPlayerSeeEntity(player.world, player, weapon.weaponReach, weapon.swingRadius);
                 //targetedHit
                 if (closestEntity != null) {
-
-
-                    PlayerMeleeAttack.attackTargetEntityWithCurrentItemCustom(player, closestEntity);
-                    if(weapon.getWeaponAnimationType() != EnumWeaponType.SPEAR) {
+                    //Azurelib hit box handling
+                    if(closestEntity instanceof AzHitboxHolder) {
+                            dealAzureLibHitboxDamage(player, closestEntity, weapon.weaponReach);
+                    } else {
+                        //Default Damage handling
+                        PlayerMeleeAttack.attackTargetEntityWithCurrentItemCustom(player, closestEntity);
+                        if (weapon.getWeaponAnimationType() != EnumWeaponType.SPEAR) {
                             findEntityInHitPoint(player.world, player, closestEntity, weapon.swingRadius * 1.5F);
 
+                        }
                     }
                     //else do a close weapon hit within swing radius
                 } else {
@@ -218,6 +224,22 @@ public class EventPlayerFalter {
 
     //Handler for delayed swings with UDA's weapons
 
+    private static void dealAzureLibHitboxDamage(EntityPlayer player, Entity closestEntity, float itemReach) {
+        if(!closestEntity.world.isRemote && closestEntity instanceof AzHitboxHolder) {
+           // AzHitboxHolder holder = (AzHitboxHolder) AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles);
+            Vec3d lazerEnd = player.getPositionEyes(1).add(player.getLookVec().scale(itemReach));
+            Optional<AzHitboxHit> hit = AzHitboxes.raycast(closestEntity, player.getPositionEyes(1F),lazerEnd, AzHitbox::blocksProjectiles);
+            if(!hit.isPresent()) {
+                return;
+            }
+            if(AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles).isEmpty()) {
+                return;
+            }
+            Vec3d location = hit.get().location();
+            AzHitboxDamageTracker.recordProjectileHit(player, hit.get());
+            PlayerMeleeAttack.attackTargetEntityWithCurrentItemCustom(player, closestEntity);
+        }
+    }
 
     /**
      * Used for determinding player reach and cone
@@ -236,7 +258,8 @@ public class EventPlayerFalter {
             Entity closestEntity = null;
             for (Entity entity : ModUtils.findEntitiesInLine(player.getPositionEyes(1), lazerEnd, world, player)) {
                 if (entity.canBeCollidedWith() && (closestEntity == null || entity.getDistanceSq(player) < closestEntity.getDistanceSq(player))) {
-                    closestEntity = entity;
+                    //we want to shut off this method from here and let the clipping happen
+                        closestEntity = entity;
                 }
             }
 
@@ -295,10 +318,27 @@ public class EventPlayerFalter {
                                 otherBonuses += (float) PotionTrinketConfig.aspect_sword_indirect_damage;
                             }
                             PlayerMeleeAttack.attackTargetEntityWithCurrentItemRadius(player, base, (float) ModConfig.indirect_hit_modifier + otherBonuses);
+                            if(base instanceof AzHitboxHolder) {
+                                dealAzureLibHitboxDamageRadius(player, base, (float) ModConfig.indirect_hit_modifier + otherBonuses);
+                            }
                         }
                     }
             }
         });
+    }
+
+    private static void dealAzureLibHitboxDamageRadius(EntityPlayer player, Entity closestEntity, float damage) {
+        if(!closestEntity.world.isRemote && closestEntity instanceof AzHitboxHolder) {
+            Optional<AzHitboxHit> hit = AzHitboxes.raycast(closestEntity, player.getPositionEyes(1F),closestEntity.getPositionEyes(1), AzHitbox::blocksProjectiles);
+            if(!hit.isPresent()) {
+                return;
+            }
+            if(AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles).isEmpty()) {
+                return;
+            }
+            AzHitboxDamageTracker.recordProjectileHit(player, hit.get());
+            PlayerMeleeAttack.attackTargetEntityWithCurrentItemRadius(player, closestEntity, damage);
+        }
     }
 
     private static void findEntityInHitPoint(World world, EntityPlayer player, Entity target, float itemBoxSize) {
@@ -311,6 +351,9 @@ public class EventPlayerFalter {
                 RayTraceResult raytraceresult = world.rayTraceBlocks(player.getPositionEyes(1), base.getPositionEyes(1), false, true, false);
                 if (base.canEntityBeSeen(player) && base.canBeCollidedWith() && raytraceresult == null && base != player && !(base instanceof EntityPlayer) && base != target) {
                     PlayerMeleeAttack.attackTargetEntityWithCurrentItemRadius(player, base, (float) ModConfig.direct_hit_modifier);
+                    if(base instanceof AzHitboxHolder) {
+                        dealAzureLibHitboxDamageRadius(player, base, (float) ModConfig.direct_hit_modifier);
+                    }
                 }
             }
         }

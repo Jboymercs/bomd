@@ -106,7 +106,7 @@ public class EntityEliteDraugr extends EntityFrostBase implements IAttack, IScre
     @Override
     public void onUpdate() {
         super.onUpdate();
-
+        this.moveAnalysis.update();
         EntityLivingBase target = this.getAttackTarget();
         this.shakeTime--;
         if(!world.isRemote && target != null) {

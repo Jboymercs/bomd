@@ -19,7 +19,7 @@ public class ActionSpreadCloud implements IAction {
         float speed = 0.25f;
         float pitch = 22;
 
-        for(int i = 0; i < 190; i+= 10) {
+        for(int i = 0; i < 150; i+= 10) {
             actor.addEvent(()-> {
                 ProjectileDelayedPoisonCloud cloud = new ProjectileDelayedPoisonCloud(actor.world, actor, (float) actor.getAttack() * 0.75F, 30);
                 Vec3d relPos = actor.getPositionVector().add(ModUtils.getRelativeOffset(actor, new Vec3d(0.5, 1.4, 0)));

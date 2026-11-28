@@ -55,8 +55,18 @@ minecraft {
 
     accessTransformer = file('src/main/resources/META-INF/da_at.cfg')
 
-
     runs {
+
+        configureEach {
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
+            arg '-torg.spongepowered.asm.launch.MixinTweaker'
+            args '--mixin', 'azurelib.mixins.json'
+            // If your mod has its own mixins, add them too:
+            args '--mixin', 'mixins.da.json'
+        }
+
         def args = [
                 '-Dmixin.debug.export=true',
                 '-Dmixin.hotSwap=true',
@@ -91,7 +101,13 @@ repositories {
         }
     }
     //Geckolib
-    maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+  //  maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+
+    maven {
+        name = "AzureDoom Mods"
+        url = "https://maven.azuredoom.com/mods"
+    }
+
     maven { name = 'SpongePowered'; url = uri('https://repo.spongepowered.org/maven') }
     /**
      * Jitpack is a maven that allows you to import dependencies directly from GitHub. It is used in the Shadow plugin
@@ -127,18 +143,22 @@ dependencies {
     minecraft("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
 
 
-
+    //AzureLib
+    // The published jar is reobfuscated, so it has to go through fg.deobf
+    implementation fg.deobf("mod.azure.azurelib:azurelib-forge-1.12.2:1.1.9")
 
     //Geckolib
-    implementation (fg.deobf('software.bernie.geckolib:geckolib-forge-1.12.2:3.0.31'))
+   // implementation (fg.deobf('software.bernie.geckolib:geckolib-forge-1.12.2:3.0.31'))
 
     //Baubles
     implementation fg.deobf('curse.maven:baubles-227083:2518667')
     //Deeper Depths
   //  implementation fg.deobf("curse.maven:deeper-depths-1101129:7512773")
     //Mixins
-    implementation "org.spongepowered:mixin:${mixin_version}"
-    annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
+    implementation("org.spongepowered:mixin:0.8.5") {
+        transitive = false
+    }
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     //Shaded `shade`
     //shade("io.github.kostaskougios:cloning:${project.cloning_version}")
@@ -195,12 +215,12 @@ jar {
         attributes([
                 'Specification-Version': project.version,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'TweakClass' : 'org.spongepowered.asm.launch.MixinTweaker',
                 'FMLAT': 'da_at.cfg',
                 'FMLCorePlugin': "${mod_plugin_class}",
                 // ALWAYS COMMENT OUT IN WORKSPACE, ALWAYS UNCOMMENT FOR BUILDS
-                //'FMLCorePluginContainsFMLMod': true,
+               // 'FMLCorePluginContainsFMLMod': true,
                 'ForceLoadAsMod': true,
-                'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
                 'MixinConfigs': "mixins.${base_name}.json"
         ])
     }

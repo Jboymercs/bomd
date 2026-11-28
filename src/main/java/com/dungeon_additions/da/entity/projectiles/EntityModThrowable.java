@@ -1,7 +1,9 @@
 package com.dungeon_additions.da.entity.projectiles;
 
+import com.dungeon_additions.da.util.player.PlayerMeleeAttack;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import mod.azure.azurelib.hitbox.*;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -19,9 +21,11 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.lwjgl.Sys;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Optional;
 
 public abstract class EntityModThrowable  extends Entity implements IProjectile {
     private static final Predicate<Entity> ARROW_TARGETS = Predicates.and(EntitySelectors.NOT_SPECTATING, EntitySelectors.IS_ALIVE, new Predicate<Entity>() {
@@ -240,7 +244,12 @@ public abstract class EntityModThrowable  extends Entity implements IProjectile 
                 }
             }
 
-            if (raytraceresult != null && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult) && !this.isThrowable) {
+            //added support for Azurelib hit box handling
+            if(raytraceresult != null && raytraceresult.entityHit instanceof AzHitboxHolder) {
+                System.out.println("passing here");
+                dealAzureLibHitboxDamage(this, raytraceresult.entityHit, raytraceresult);
+            } else if (raytraceresult != null && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult) && !this.isThrowable &&
+                    !(raytraceresult instanceof AzHitboxHolder)) {
                     this.onHit(raytraceresult);
             }
 
@@ -301,10 +310,42 @@ public abstract class EntityModThrowable  extends Entity implements IProjectile 
         }
     }
 
+    private void dealAzureLibHitboxDamage(Entity projectile, Entity closestEntity, RayTraceResult result) {
+        if(!closestEntity.world.isRemote && closestEntity instanceof AzHitboxHolder) {
+            // AzHitboxHolder holder = (AzHitboxHolder) AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles);
+            AxisAlignedBB box = projectile.getEntityBoundingBox();
+            Vec3d lazerStart = new Vec3d(box.minX - 0.5, projectile.posY, box.minZ - 0.5);
+            Vec3d lazerEnd = new Vec3d(box.maxX + 0.5, box.maxY, box.maxZ + 0.5);
+            Optional<AzHitboxHit> hit = AzHitboxes.raycast(closestEntity, lazerStart,lazerEnd, AzHitbox::blocksProjectiles);
+            if(!hit.isPresent()) {
+                //try alternate way
+                Vec3d lazerEnd2 = projectile.getPositionEyes(1).add(projectile.getLookVec().scale(4));
+                Optional<AzHitboxHit> hit2 = AzHitboxes.raycast(closestEntity, projectile.getPositionEyes(1),lazerEnd2, AzHitbox::blocksProjectiles);
+                if(!hit2.isPresent()) {
+                    return;
+                }
+                if(AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles).isEmpty()) {
+                    return;
+                }
+
+                AzHitboxDamageTracker.recordProjectileHit(projectile, hit2.get());
+                this.onHit(result);
+                return;
+            }
+            if(AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles).isEmpty()) {
+                return;
+            }
+            Vec3d location = hit.get().location();
+            AzHitboxDamageTracker.recordProjectileHit(projectile, hit.get());
+            this.onHit(result);
+        }
+    }
+
     /**
      * Called when the projectile hits a block or an entity
      */
     protected abstract void onHit(RayTraceResult raytraceResultIn);
+
 
     /**
      * Tries to move the entity towards the specified location.

@@ -31,15 +31,4 @@ public class RenderGhostApathyr extends AzEntityRenderer<EntityApathyrGhost> {
                 , renderManager);
     }
 
-    @Override
-    public void doRender(EntityApathyrGhost entity, double x, double y, double z, float entityYaw, float partialTicks) {
-        GlStateManager.enableNormalize();
-        GlStateManager.enableBlend();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        super.doRender(entity, x, y, z, entityYaw, partialTicks);
-        GlStateManager.disableBlend();
-        GlStateManager.disableNormalize();
-    }
-
 }

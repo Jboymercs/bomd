@@ -12,7 +12,7 @@ import net.minecraft.entity.EntityLivingBase;
 
 
 //Make sure you have your model files extend BasicModelPart
-public class ModelEverator extends BasicModelEntity {
+public class ModelAnimEverator extends BasicModelEntity {
 
     //you'll want all the ModelRenderer stuff changed to BasicModelPart
     private final BasicModelPart Ground;
@@ -27,7 +27,7 @@ public class ModelEverator extends BasicModelEntity {
     //This is your animator where most of the functions for animation are used
     private final EZModelAnimator animator;
 
-    public ModelEverator() {
+    public ModelAnimEverator() {
         textureWidth = 64;
         textureHeight = 64;
 
@@ -98,7 +98,7 @@ public class ModelEverator extends BasicModelEntity {
         animator.update(entity);
 
         //
-        animator.setAnimation(EntityEverator.ANIMATION_ATTACK_MOB);
+        animator.setAnimation(EntityAnimEverator.ANIMATION_ATTACK_MOB);
         //
         animator.startKeyframe(10);
         animator.rotate(Torso, (float) Math.toRadians(-5), 0, 0);
@@ -124,7 +124,7 @@ public class ModelEverator extends BasicModelEntity {
         animator.setStaticKeyframe(5);
         animator.resetKeyframe(10);
 
-        animator.setAnimation(EntityEverator.ANIMATION_SWING_HEAD);
+        animator.setAnimation(EntityAnimEverator.ANIMATION_SWING_HEAD);
         animator.startKeyframe(10);
         animator.rotate(LeftArm, 0, 0, (float) Math.toRadians(-40));
         animator.rotate(RightArm, 0, 0, (float) Math.toRadians(40));

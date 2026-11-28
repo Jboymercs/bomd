@@ -27,8 +27,8 @@ public class HighDrakeAnimator extends DaEntityAnimator<EntityHighKingDrake> {
 
         // Where the entity is looking, relative to its body, in degrees.
         float bodyYaw = ModUtils.rotLerp(partialTicks, entity.prevRenderYawOffset, entity.renderYawOffset);
-        float headYaw = MathHelper.wrapDegrees(ModUtils.rotLerp(partialTicks, entity.prevRotationYawHead, entity.rotationYawHead) - bodyYaw);
-        float headPitch = ModUtils.lerp(partialTicks, entity.prevRotationPitch, entity.rotationPitch);
+        float headYaw = -MathHelper.wrapDegrees(ModUtils.rotLerp(partialTicks, entity.prevRotationYawHead, entity.rotationYawHead) - bodyYaw);
+        float headPitch = -ModUtils.lerp(partialTicks, entity.prevRotationPitch, entity.rotationPitch);
         AzBoneSnapshot initial = head.getInitialAzSnapshot();
         head.setRotX(initial.getRotX() + headPitch * ((float) Math.PI / 180F));
         head.setRotY(initial.getRotY() + headYaw * ((float) Math.PI / 180F));

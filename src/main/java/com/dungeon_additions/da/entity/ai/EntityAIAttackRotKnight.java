@@ -80,7 +80,7 @@ public class EntityAIAttackRotKnight<T extends EntityRotKnight & IAttack> extend
 
     public void move(EntityLivingBase target, double distSq, boolean canSee) {
         if(!entity.lockLook) {
-            if (distSq <= 2 && canSee) {
+            if (distSq <= 25 && canSee) {
                 this.entity.getNavigator().clearPath();
                 ++this.strafingTime;
             } else if (!this.entity.isRandomGetAway) {

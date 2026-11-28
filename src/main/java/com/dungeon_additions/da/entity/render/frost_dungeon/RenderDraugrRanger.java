@@ -31,10 +31,10 @@ public class RenderDraugrRanger extends AzEntityRenderer<EntityDraugrRanger> {
     public RenderDraugrRanger(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityDraugrRanger>builder($ -> MODEL_RESLOC, entity -> entity.getSkin() == 4 ? TEXTURE_FOUR :
                                 entity.getSkin() == 3 ? TEXTURE_THREE : entity.getSkin() == 2 ? TEXTURE_TWO : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_TWO))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_THREE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_FOUR))
+                        .setRenderType(entity -> entity.getSkin() == 4 ? RenderType.entityTranslucent(TEXTURE_FOUR) :
+                                entity.getSkin() == 3 ? RenderType.entityTranslucent(TEXTURE_THREE) :
+                                        entity.getSkin() == 2 ? RenderType.entityTranslucent(TEXTURE_TWO) : RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                 .addRenderLayer( new AzBlockAndItemLayer<UUID, EntityDraugrRanger>() {
                     @Override
                     public ItemStack itemStackForBone(AzBone bone, EntityDraugrRanger animatable) {
@@ -61,10 +61,10 @@ public class RenderDraugrRanger extends AzEntityRenderer<EntityDraugrRanger> {
                             ItemStack itemStack,
                             EntityDraugrRanger animatable
                     ) {
-                        context.poseStack().mulPose(Vector3f.XP.rotationDegrees(0F));
+                        context.poseStack().mulPose(Vector3f.XP.rotationDegrees(-90F));
                         context.poseStack().mulPose(Vector3f.YP.rotationDegrees(0F));
                         context.poseStack().mulPose(Vector3f.ZP.rotationDegrees(0f));
-                        context.poseStack().translate(0D, -0.1D, 0D);
+                        context.poseStack().translate(0.05D, 0.1D, -0.05D);
                         context.poseStack().scale(1f, 1f, 1f);
                         super.renderItemForBone(context, bone, itemStack, animatable);
                     }
@@ -78,7 +78,7 @@ public class RenderDraugrRanger extends AzEntityRenderer<EntityDraugrRanger> {
                         .setAnimatorProvider(() -> new DraugrRangerAnimator("draugr_ranger"))
 
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.25F)
+                        .setShadowRadius(0.45F)
                         .build()
                 , renderManager);
     }

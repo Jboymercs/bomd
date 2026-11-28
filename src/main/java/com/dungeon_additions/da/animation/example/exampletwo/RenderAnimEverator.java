@@ -7,15 +7,15 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
 
 
-public class RenderEverator extends RenderModEntity<EntityEverator> {
+public class RenderAnimEverator extends RenderModEntity<EntityAnimEverator> {
     //Nothing changes when coming to rendering using the animation system, have fun
-    public <U extends ModelBase> RenderEverator(RenderManager rendermanagerIn) {
+    public <U extends ModelBase> RenderAnimEverator(RenderManager rendermanagerIn) {
 
-        super(rendermanagerIn, "everator.png", new ModelEverator());
+        super(rendermanagerIn, "everator.png", new ModelAnimEverator());
     }
 
     @Override
-    public void doRender(EntityEverator entity, double x, double y, double z, float entityYaw, float partialTicks) {
+    public void doRender(EntityAnimEverator entity, double x, double y, double z, float entityYaw, float partialTicks) {
         GlStateManager.enableNormalize();
         GlStateManager.enableBlend();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 0.75F);

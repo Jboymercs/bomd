@@ -12,7 +12,7 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderLichSpawn extends AzEntityRenderer<EntityLichSpawn> {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(ModReference.MOD_ID, "textures/entity/spawn/lich_spawn_4.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(ModReference.MOD_ID, "textures/entity/spawn/lich_spawn.png");
     private static final ResourceLocation MODEL_RESLOC = new ResourceLocation(ModReference.MOD_ID, "geo/entity/night_lich/geo.lich_spawn.json");
     public RenderLichSpawn(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityLichSpawn>builder( MODEL_RESLOC, TEXTURE)

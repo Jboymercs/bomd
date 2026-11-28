@@ -14,6 +14,8 @@ import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.ServerScaleUtil;
 import com.dungeon_additions.da.util.damage.ModDamageSource;
 import com.google.common.collect.Lists;
+import mod.azure.azurelib.hitbox.*;
+import mod.azure.azurelib.util.math.Vec3;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
@@ -29,25 +31,22 @@ import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.DamageSource;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
 import java.lang.ref.WeakReference;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
-public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase implements IEntityMultiPart, IPitch {
+public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase implements IPitch, AzHitboxHolder {
 
     private static final DataParameter<Boolean> SPIKE_ATTACK = EntityDataManager.createKey(EntityAbstractVoidBlossom.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> SPIKE_WAVE = EntityDataManager.createKey(EntityAbstractVoidBlossom.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> LEAF_ATTACK = EntityDataManager.createKey(EntityAbstractVoidBlossom.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> SPORE_ATTACK = EntityDataManager.createKey(EntityAbstractVoidBlossom.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> IDLE_SPAWN = EntityDataManager.createKey(EntityAbstractVoidBlossom.class, DataSerializers.BOOLEAN);
 
     private static final DataParameter<Boolean> DEATH_STATE = EntityDataManager.createKey(EntityAbstractVoidBlossom.class, DataSerializers.BOOLEAN);
 
@@ -61,6 +60,8 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
     public List<WeakReference<Entity>> current_mobs = Lists.newArrayList();
     public boolean isHadPreviousTarget() {return this.dataManager.get(HAD_PREVIOUS_TARGET);}
     public void setHadPreviousTarget(boolean value) {this.dataManager.set(HAD_PREVIOUS_TARGET, Boolean.valueOf(value));}
+    public boolean isIdleSpawn() {return this.dataManager.get(IDLE_SPAWN);}
+    public void setIdleSpawn(boolean value) {this.dataManager.set(IDLE_SPAWN, Boolean.valueOf(value));}
 
     public boolean isSetSpawnLoc() {
         return this.dataManager.get(SET_SPAWN_LOC);
@@ -75,21 +76,11 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
     public BlockPos getSpawnLocation() {
         return this.dataManager.get(SPAWN_LOCATION);
     }
-    private final MultiPartEntityPart[] hitboxParts;
-
-    private final MultiPartEntityPart model = new MultiPartEntityPart(this, "model", 0.0f, 0.0f);
-    private final MultiPartEntityPart baseStem = new MultiPartEntityPart(this, "stem", 1.5f, 7.0f);
-    private final MultiPartEntityPart flowerTopStem = new MultiPartEntityPart(this, "topStem", 1.5f, 1.5f);
-
-    private final MultiPartEntityPart flowerMiddle = new MultiPartEntityPart(this, "middleHead", 1.0f, 3.5f);
-    private final MultiPartEntityPart flowerLeft = new MultiPartEntityPart(this, "leftHead", 1.0f, 3.0f);
-    private final MultiPartEntityPart flowerRight = new MultiPartEntityPart(this, "rightHead", 1.0f, 3.0f);
 
     public EntityAbstractVoidBlossom(World worldIn) {
         super(worldIn);
-        this.setSize(5.0f, 10.0f);
+        this.setSize(5.0f, 9.0f);
         this.experienceValue = 1000;
-        this.hitboxParts = new MultiPartEntityPart[]{model, baseStem, flowerTopStem, flowerMiddle, flowerLeft, flowerRight};
         this.iAmBossMob = true;
     }
 
@@ -104,6 +95,7 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
         this.dataManager.register(DEATH_STATE, Boolean.valueOf(false));
         this.dataManager.register(HAD_PREVIOUS_TARGET, Boolean.valueOf(false));
         this.dataManager.register(SET_SPAWN_LOC, Boolean.valueOf(false));
+        this.dataManager.register(IDLE_SPAWN, Boolean.valueOf(false));
         //
         this.dataManager.register(SPAWN_LOCATION, new BlockPos(this.getPositionVector().x, this.getPositionVector().y, this.getPositionVector().z));
         this.dataManager.register(STAT_LINE,  0.75F);
@@ -116,6 +108,7 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
         nbt.setBoolean("Spike_Wave", this.isSpikeWave());
         nbt.setBoolean("Leaf_Attack", this.isLeafAttack());
         nbt.setBoolean("Spore_Attack", this.isSporeAttack());
+        nbt.setBoolean("Idle_Spawn", this.isIdleSpawn());
         nbt.setBoolean("Death_State", this.isDeathState());
         nbt.setBoolean("Had_Target", this.dataManager.get(HAD_PREVIOUS_TARGET));
         nbt.setInteger("Spawn_Loc_X", this.getSpawnLocation().getX());
@@ -138,6 +131,7 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
         this.setSpikeAttack(nbt.getBoolean("Spike_Attack"));
         this.setSpikeWave(nbt.getBoolean("Spike_Wave"));
         this.setLeafAttack(nbt.getBoolean("Leaf_Attack"));
+        this.setIdleSpawn(nbt.getBoolean("Idle_Spawn"));
         this.setSporeAttack(nbt.getBoolean("Spore_Attack"));
         this.setDeathState(nbt.getBoolean("Death_State"));
         this.setHadPreviousTarget(nbt.getBoolean("Had_Target"));
@@ -150,6 +144,21 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
     protected boolean hasLaunchedFlowersOne = false;
     protected boolean hasLaunchedFlowersTwice = false;
     protected boolean hasLaunchedFlowersThree = false;
+
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("Flower", h -> h.offset(0, 8, 0).inflate(4).damageMultiplier(1.2F))
+            .add("StemY")
+            .add("Stem2Y")
+            .add("Strem3Y")
+            .add("Steam4Y")
+            .add("Steam5")
+            .add("Thorns", h -> h.size(4, 1, 4).offset(0, 6, 0).inflate(35).damageMultiplier(0.5F).tag("thorns"))
+            .keepEntityBox(false).build();
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
+    }
 
 
     protected int targetTrackingTimer = (ModConfig.boss_reset_timer * 20) * 2;
@@ -166,7 +175,7 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
 
         //Cool this works!
         if(!world.isRemote) {
-            List<EntityLivingBase> nearbyEntities = this.world.getEntitiesWithinAABB(EntityLivingBase.class, this.getEntityBoundingBox(), e -> !e.getIsInvulnerable());
+            List<EntityLivingBase> nearbyEntities = this.world.getEntitiesWithinAABB(EntityLivingBase.class, this.getEntityBoundingBox().grow(0.85D, 0.4D, 0.85D), e -> !e.getIsInvulnerable());
             if(!nearbyEntities.isEmpty()) {
                 for(EntityLivingBase base : nearbyEntities) {
                     if(base != this && !(base instanceof EntityVoidSpike) && !(base instanceof EntityGenericWave) && !(base instanceof EntityMiniBlossom) && hitDelay <= 0) {
@@ -341,11 +350,6 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
         this.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0D);
     }
 
-    @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
     /**
      * This ensures that active mobs are still within a distance and are still alive to be accounted for
      */
@@ -356,60 +360,8 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        Vec3d[] avec3d = new Vec3d[this.hitboxParts.length];
-        for (int j = 0; j < this.hitboxParts.length; ++j) {
-            avec3d[j] = new Vec3d(this.hitboxParts[j].posX, this.hitboxParts[j].posY, this.hitboxParts[j].posZ);
-        }
-
-        if(this.isSpikeAttack()) {
-            this.setHitBoxPos(baseStem, new Vec3d(0, -3, 0));
-            this.setHitBoxPos(flowerTopStem, new Vec3d(-1.5, 3.0, 0));
-            this.setHitBoxPos(flowerMiddle, new Vec3d(-2.8, 1.75, 0));
-            this.setHitBoxPos(flowerLeft, new Vec3d(-2.8, 2, -1.0));
-            this.setHitBoxPos(flowerRight, new Vec3d(-2.8, 2, 1.0));
-        } else if (this.isSporeAttack() || this.isLeafAttack()) {
-            this.setHitBoxPos(baseStem, new Vec3d(0, 0, 0));
-            this.setHitBoxPos(flowerTopStem, new Vec3d(0, 4.0, 0));
-            this.setHitBoxPos(flowerMiddle, new Vec3d(0, -6.5, 0));
-            this.setHitBoxPos(flowerLeft, new Vec3d(0, -6.75, -1.0));
-            this.setHitBoxPos(flowerRight, new Vec3d(0, -6.75, 1.0));
-        } else {
-            this.setHitBoxPos(baseStem, new Vec3d(0, 0, 0));
-            this.setHitBoxPos(flowerTopStem, new Vec3d(-1.5, 6.0, 0));
-            this.setHitBoxPos(flowerMiddle, new Vec3d(-2.8, 4.5, 0));
-            this.setHitBoxPos(flowerLeft, new Vec3d(-2.8, 4.75, -1.0));
-            this.setHitBoxPos(flowerRight, new Vec3d(-2.8, 4.75, 1.0));
-        }
-
-
-        Vec3d knightPos = this.getPositionVector();
-        ModUtils.setEntityPosition(model, knightPos);
-
-        for (int l = 0; l < this.hitboxParts.length; ++l) {
-            this.hitboxParts[l].prevPosX = avec3d[l].x;
-            this.hitboxParts[l].prevPosY = avec3d[l].y;
-            this.hitboxParts[l].prevPosZ = avec3d[l].z;
-        }
     }
 
-    private void setHitBoxPos(Entity entity, Vec3d offset) {
-        Vec3d lookVel = ModUtils.getLookVec(this.getPitch(), this.renderYawOffset);
-        Vec3d center = this.getPositionVector().add(ModUtils.yVec(1.2));
-
-        Vec3d position = center.subtract(ModUtils.Y_AXIS.add(ModUtils.getAxisOffset(lookVel, offset)));
-        ModUtils.setEntityPosition(entity, position);
-
-    }
-
-    @Override
-    public World getWorld() {
-        return world;
-    }
-
-    @Override
-    public Entity[] getParts() {
-        return this.hitboxParts;
-    }
 
     @Override
     public void setPitch(Vec3d look) {
@@ -438,19 +390,13 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
         this.targetTasks.addTask(3, new EntityAIHurtByTarget(this, false));
     }
 
-    //Damage Handling
     @Override
-    public boolean attackEntityFromPart(@Nonnull MultiPartEntityPart part, @Nonnull DamageSource source, float damage) {
-        if(part == flowerLeft || part == flowerMiddle || part== flowerRight) {
-            if(!this.isSporeAttack() && !this.isSpikeWave() && !this.isLeafAttack()) {
-                return this.attackEntityFrom(source, damage);
-            } else {
-                return false;
-            }
+    public float onHitboxHit(AzHitboxHit hit, DamageSource source, float amount) {
+        if(source.getImmediateSource() instanceof EntityVoidSpike) {
+            return 0;
         }
-        if(part == baseStem || part == flowerTopStem) {
-            if(!source.isProjectile() && !source.isExplosion() && hitDelay <= 0) {
-                //Do Thorns Damage
+        if(hit.hasTag("thorns") && hitDelay < 0) {
+            if(!source.isProjectile() && !source.isExplosion()) {
                 if(source.getImmediateSource() instanceof EntityLivingBase) {
                     EntityLivingBase base = (EntityLivingBase) source.getImmediateSource();
                     Vec3d pos = base.getPositionVector().add(ModUtils.yVec(0.5));
@@ -464,15 +410,98 @@ public abstract class EntityAbstractVoidBlossom extends EntityAbstractBase imple
                     hitDelay = 5;
                 }
             }
-            return this.attackEntityFrom(source, ( damage * (float) 0.75));
         }
-        return false;
+        if(ModConfig.boss_cap_damage_enabled && amount > MobConfig.blossom_damage_cap) {
+            return MobConfig.blossom_damage_cap;
+        }
+        return amount * hit.hitbox().damageMultiplier();
     }
+
+
+    public static java.util.Optional<Vec3d> clipWithHitboxes(Entity target, Entity direct, Vec3d from, Vec3d to) {
+        RayTraceResult boxHit = target.getEntityBoundingBox().calculateIntercept(from, to);
+        AzHitboxHolder holder = (AzHitboxHolder) AzHitboxes.getActiveHitboxes(target, AzHitbox::blocksProjectiles);
+
+
+        if(!(target instanceof AzHitboxHolder) || AzHitboxes.getActiveHitboxes(target, AzHitbox::blocksProjectiles).isEmpty()) {
+            return Optional.empty();
+        }
+
+
+
+        Optional<AzHitboxHit> hit = AzHitboxes.raycast(target, from, to, AzHitbox::blocksProjectiles);
+        boolean keepEntityBox = holder.getHitboxSet().keepEntityBox();
+
+      //  if (!hit.isPresent()) {
+      //      return keepEntityBox ? boxHit : java.util.Optional.empty();
+      //  }
+
+        Vec3d location = hit.get().location();
+
+        if (!target.world.isRemote) {
+            AzHitboxDamageTracker.recordProjectileHit(direct, hit.get());
+        }
+
+        return Optional.of(location);
+    }
+
+    public static void performHitscanAttack(World world, EntityLivingBase shooter, Vec3d startVec, Vec3d endVec, float baseDamage) {
+        // 1. Broad-phase search: find all entities along the ray path
+        AxisAlignedBB searchBox = new AxisAlignedBB(startVec.x, startVec.y, startVec.z, endVec.x, endVec.y, endVec.z).grow(1.5D);
+        List<Entity> candidates = world.getEntitiesInAABBexcluding(shooter, searchBox, e -> e instanceof EntityLivingBase && e.canBeCollidedWith());
+
+        EntityLivingBase closestTarget = null;
+        AzHitbox hitBoneBox = null;
+        double closestDistSq = startVec.squareDistanceTo(endVec);
+
+        for (Entity candidate : candidates) {
+            if (candidate instanceof AzHitboxHolder) {
+                // 2. Narrow-phase check: raycast directly against AzureLib's bone hitboxes
+                AzHitboxHit result = null;
+                if(AzHitboxes.raycast(candidate, startVec, endVec, h -> h.role() == AzHitboxRole.COMBAT).isPresent()) {
+                    result = AzHitboxes.raycast(candidate, startVec, endVec, h -> h.role() == AzHitboxRole.COMBAT).get();
+                }
+                if (result != null) {
+                    double distSq = startVec.squareDistanceTo(result.location());
+                    if (distSq < closestDistSq) {
+                        closestDistSq = distSq;
+                        closestTarget = (EntityLivingBase) candidate;
+                        hitBoneBox = result.hitbox();
+                    }
+                }
+            } else {
+                // 3. Fallback for vanilla mobs without AzureLib bone hitboxes
+                RayTraceResult vanillaHit = candidate.getEntityBoundingBox().grow(0.1D).calculateIntercept(startVec, endVec);
+                if (vanillaHit != null) {
+                    double distSq = startVec.squareDistanceTo(vanillaHit.hitVec);
+                    if (distSq < closestDistSq) {
+                        closestDistSq = distSq;
+                        closestTarget = (EntityLivingBase) candidate;
+                        hitBoneBox = null;
+                    }
+                }
+            }
+        }
+
+        // 4. Apply scaled damage based on which bone hitbox was struck
+        if (closestTarget != null) {
+            float multiplier = (hitBoneBox != null) ? hitBoneBox.damageMultiplier() : 1.0F;
+            DamageSource source = (shooter instanceof EntityPlayer)
+                    ? DamageSource.causePlayerDamage((EntityPlayer) shooter)
+                    : DamageSource.causeMobDamage(shooter);
+
+            closestTarget.attackEntityFrom(source, baseDamage * multiplier);
+        }
+    }
+
 
     int hitDelay = 0;
 
     @Override
     public final boolean attackEntityFrom(DamageSource source, float amount) {
+        if(this.isIdleSpawn()) {
+            return false;
+        }
         if(ModConfig.boss_cap_damage_enabled && amount > MobConfig.blossom_damage_cap) {
             return super.attackEntityFrom(source, MobConfig.blossom_damage_cap);
         }

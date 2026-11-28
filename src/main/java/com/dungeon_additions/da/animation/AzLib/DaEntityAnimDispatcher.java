@@ -3,8 +3,8 @@ package com.dungeon_additions.da.animation.AzLib;
 import com.dungeon_additions.da.entity.EntityAbstractBase;
 import mod.azure.azurelib.animation.dispatch.command.AzCommand;
 import mod.azure.azurelib.animation.dispatch.command.sequence.AzSequence;
-import mod.azure.azurelib.animation.play_behavior.AzPlayBehavior;
 import mod.azure.azurelib.animation.play_behavior.AzPlayBehaviors;
+import mod.azure.azurelib.simple.AzSimple;
 
 /**
  * Base class for calling animations from the entity class for mobs.
@@ -20,10 +20,10 @@ public class DaEntityAnimDispatcher {
     private final String ANIM_LOWER_WALK = "walk_lower";
 
     private final AzCommand idleMode = AzCommand.create(DaReferenceStrings.IDLE_FULL_CTR, ANIM_IDLE, AzPlayBehaviors.LOOP);
-    private final AzCommand walkMode = AzCommand.create(DaReferenceStrings.WALK_FULL_CTR, ANIM_WALK, AzPlayBehaviors.LOOP);
+    private final AzCommand walkMode = AzCommand.create(DaReferenceStrings.IDLE_FULL_CTR, ANIM_WALK, AzPlayBehaviors.LOOP);
 
-    private final AzCommand walkUpperMode = AzCommand.create(DaReferenceStrings.WALK_UPPER_CTR, ANIM_UPPER_WALK, AzPlayBehaviors.LOOP);
-    private final AzCommand walkLowerMode = AzCommand.create(DaReferenceStrings.WALK_LOWER_CTR, ANIM_LOWER_WALK, AzPlayBehaviors.LOOP);
+    private final AzCommand walkUpperMode = AzCommand.create(DaReferenceStrings.IDLE_UPPER_CTR, ANIM_UPPER_WALK, AzPlayBehaviors.LOOP);
+    private final AzCommand walkLowerMode = AzCommand.create(DaReferenceStrings.IDLE_LOWER_CTR, ANIM_LOWER_WALK, AzPlayBehaviors.LOOP);
     private final AzCommand idleUpperMode = AzCommand.create(DaReferenceStrings.IDLE_UPPER_CTR, ANIM_UPPER_IDLE, AzPlayBehaviors.LOOP);
     private final AzCommand idleLowerMode = AzCommand.create(DaReferenceStrings.IDLE_LOWER_CTR, ANIM_LOWER_IDLE, AzPlayBehaviors.LOOP);
 
@@ -33,6 +33,11 @@ public class DaEntityAnimDispatcher {
     public DaEntityAnimDispatcher(EntityAbstractBase mob, boolean hasUpperLower) {
         this.mob = mob;
         this.hasUpperLower = hasUpperLower;
+    }
+
+    public void setFullIdle(String animationName) {
+        AzCommand command = AzCommand.create(DaReferenceStrings.IDLE_FULL_CTR, animationName, AzPlayBehaviors.LOOP);
+        command.sendForEntity(mob);
     }
 
     public void setCustomUpperIdle(String animationName) {
@@ -46,12 +51,24 @@ public class DaEntityAnimDispatcher {
     }
 
     public void setCustomUpperWalk(String animationName) {
-        AzCommand command = AzCommand.create(DaReferenceStrings.WALK_UPPER_CTR, animationName, AzPlayBehaviors.LOOP);
+        AzCommand command = AzCommand.create(DaReferenceStrings.IDLE_UPPER_CTR, animationName, AzPlayBehaviors.LOOP);
+        command.sendForEntity(mob);
+    }
+
+    public void setCustomUpperWalk(String animationName, double speed) {
+        AzSequence sequence = AzSequence.builder().then(animationName, AzPlayBehaviors.LOOP, props -> props.withAnimationSpeed(speed)).build();
+        AzCommand command = AzCommand.create(DaReferenceStrings.IDLE_UPPER_CTR, sequence);
         command.sendForEntity(mob);
     }
 
     public void setCustomLowerWalk(String animationName) {
-        AzCommand command = AzCommand.create(DaReferenceStrings.WALK_LOWER_CTR, animationName, AzPlayBehaviors.LOOP);
+        AzCommand command = AzCommand.create(DaReferenceStrings.IDLE_LOWER_CTR, animationName, AzPlayBehaviors.LOOP);
+        command.sendForEntity(mob);
+    }
+
+    public void setCustomLowerWalk(String animationName, double speed) {
+        AzSequence sequence = AzSequence.builder().then(animationName, AzPlayBehaviors.LOOP, props -> props.withAnimationSpeed(speed)).build();
+        AzCommand command = AzCommand.create(DaReferenceStrings.IDLE_LOWER_CTR, sequence);
         command.sendForEntity(mob);
     }
 
@@ -140,8 +157,18 @@ public class DaEntityAnimDispatcher {
         command.sendForEntity(mob);
     }
 
+    public void setStateAnimHOLF(String animationName) {
+        AzCommand command = AzCommand.create(DaReferenceStrings.STATE_CTR_ONE, animationName, AzPlayBehaviors.HOLD_ON_LAST_FRAME);
+        command.sendForEntity(mob);
+    }
+
     public void setStateAnim(String animationName, boolean loop) {
         AzCommand command = AzCommand.create(DaReferenceStrings.STATE_CTR_ONE, animationName, loop ? AzPlayBehaviors.LOOP : AzPlayBehaviors.PLAY_ONCE);
+        command.sendForEntity(mob);
+    }
+
+    public void setStateAnimTwo(String animationName, boolean loop) {
+        AzCommand command = AzCommand.create(DaReferenceStrings.STATE_CTR_TWO, animationName, loop ? AzPlayBehaviors.LOOP : AzPlayBehaviors.PLAY_ONCE);
         command.sendForEntity(mob);
     }
 

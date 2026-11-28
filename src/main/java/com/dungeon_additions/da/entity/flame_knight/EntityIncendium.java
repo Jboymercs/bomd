@@ -529,13 +529,12 @@ public class EntityIncendium extends EntityFlameBase implements IAttack {
     @Override
     public void updateAnimations() {
         animator.setCustomLowerIdle(ANIM_SHIELD_IDLE);
-        if(!this.isFullBodyUsage()) {
-            if(this.isDefenseMode()) {
+            if(this.isDefenseMode() && !this.isFullBodyUsage()) {
                 animator.setCustomUpperIdle(ANIM_DEFENSE_IDLE);
-            } else {
+            }
+             if(!this.isFullBodyUsage() && !this.isDefenseMode()) {
                 animator.setCustomUpperIdle(ANIM_IDLE);
             }
-        }
     }
 
 

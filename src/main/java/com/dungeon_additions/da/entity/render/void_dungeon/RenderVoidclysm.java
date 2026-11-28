@@ -31,7 +31,7 @@ public class RenderVoidclysm extends AzEntityRenderer<EntityVoidiclysm> {
 
                         .setAnimatorProvider(() -> new VoidclysmAnimator("voidclysm"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.35F)
+                        .setShadowRadius(0.55F)
                         .build()
                 , renderManager);
     }

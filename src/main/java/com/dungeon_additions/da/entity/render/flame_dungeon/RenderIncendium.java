@@ -1,6 +1,7 @@
 package com.dungeon_additions.da.entity.render.flame_dungeon;
 
 import com.dungeon_additions.da.animation.AzLib.DaEntityAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.AnimatorIncendium;
 import com.dungeon_additions.da.entity.flame_knight.EntityIncendium;
 import com.dungeon_additions.da.util.ModReference;
 import mod.azure.azurelib.render.entity.AzEntityRenderer;
@@ -25,7 +26,7 @@ public class RenderIncendium extends AzEntityRenderer<EntityIncendium> {
                             return contextPipeline;
                         })
 
-                        .setAnimatorProvider(() -> new DaEntityAnimator<>("incendium", false, true, "HeadJ"))
+                        .setAnimatorProvider(() -> new AnimatorIncendium("incendium", false, true, "HeadJ"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
                         .setShadowRadius(0.35F)
                         .build()

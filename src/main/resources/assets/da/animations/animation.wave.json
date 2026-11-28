@@ -7,7 +7,7 @@
 			"bones": {
 				"wave": {
 					"scale": {
-						"0.0": {
+						"0": {
 							"vector": [0, 0, 0]
 						},
 						"0.0833": {
@@ -17,6 +17,5 @@
 				}
 			}
 		}
-	},
-	"geckolib_format_version": 2
+	}
 }

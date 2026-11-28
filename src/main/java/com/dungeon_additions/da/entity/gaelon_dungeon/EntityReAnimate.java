@@ -419,7 +419,7 @@ public class EntityReAnimate extends EntityGaelonBase implements IAttack {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             animator.handleIdleStates(isMovingOnGround);
         } else if (this.isOrbMode()) {
-            animator.setStateAnim(ANIM_ORB_IDLE, true);
+            animator.setCustomLowerIdle(ANIM_ORB_IDLE);
         }
     }
 

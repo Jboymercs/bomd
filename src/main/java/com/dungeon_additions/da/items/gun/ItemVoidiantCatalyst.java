@@ -5,6 +5,8 @@ import com.dungeon_additions.da.entity.void_dungeon.EntityVoidiantLazer;
 import com.dungeon_additions.da.items.ItemBase;
 import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import com.dungeon_additions.da.util.player.PlayerMeleeAttack;
+import mod.azure.azurelib.hitbox.*;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -27,6 +29,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
+import java.util.Optional;
 
 public class ItemVoidiantCatalyst extends ItemBase {
 
@@ -77,6 +80,9 @@ public class ItemVoidiantCatalyst extends ItemBase {
                 }
 
                 if (closestEntity != null) {
+                    if(closestEntity instanceof AzHitboxHolder) {
+                        lazerEnd = dealAzureLibHitboxDamageLaser(player, closestEntity, player.getPositionEyes(1), lazerEnd, (float)damage_buffer * 0.5F + 1F + damage_boost);
+                    }
                     if (closestEntity instanceof IEntityMultiPart) {
                         if(closestEntity.getParts() != null) {
                             MultiPartEntityPart closestPart = null;
@@ -95,7 +101,7 @@ public class ItemVoidiantCatalyst extends ItemBase {
                                 ((IEntityMultiPart) closestEntity).attackEntityFromPart(closestPart, ModUtils.causeStaffDamage(player), (float) damage_buffer * 0.5F + 1F + damage_boost);
                             }
                         }
-                    } else {
+                    } else if(!(closestEntity instanceof AzHitboxHolder)) {
                         lazerEnd = closestEntity.getEntityBoundingBox().calculateIntercept(player.getPositionEyes(1), lazerEnd).hitVec;
                         closestEntity.attackEntityFrom(ModUtils.causeStaffDamage(player).setDamageBypassesArmor(), (float)damage_buffer * 0.5F);
                         closestEntity.hurtResistantTime = 0;
@@ -132,6 +138,23 @@ public class ItemVoidiantCatalyst extends ItemBase {
 
         }
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, itemstack);
+    }
+
+    private Vec3d dealAzureLibHitboxDamageLaser(EntityPlayer player, Entity closestEntity, Vec3d start, Vec3d end, float damage) {
+        if(!closestEntity.world.isRemote && closestEntity instanceof AzHitboxHolder) {
+            Optional<AzHitboxHit> hit = AzHitboxes.raycast(closestEntity, start,end, AzHitbox::blocksProjectiles);
+            if(!hit.isPresent()) {
+                return end;
+            }
+            if(AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles).isEmpty()) {
+                return end;
+            }
+            Vec3d location = hit.get().location();
+            AzHitboxDamageTracker.recordProjectileHit(player, hit.get());
+            closestEntity.attackEntityFrom(ModUtils.causeStaffDamage(player).setDamageBypassesArmor(), damage);
+            return location;
+        }
+        return end;
     }
 
     @Override

@@ -58,7 +58,7 @@ public class EntityDraugr extends EntityFrostBase implements IAttack {
     private static final DataParameter<Integer> SKIN_TYPE = EntityDataManager.<Integer>createKey(EntityDraugr.class, DataSerializers.VARINT);
     private Consumer<EntityLivingBase> prevAttack;
     private boolean hasShieldLowered = false;
-    private boolean isHasShield() {return this.dataManager.get(HAS_SHIELD);}
+    public boolean isHasShield() {return this.dataManager.get(HAS_SHIELD);}
     private void setHasShield(boolean value) {this.dataManager.set(HAS_SHIELD, Boolean.valueOf(value));}
     public boolean isDisabledShield() {return this.dataManager.get(DISABLED_SHIELD);}
     private void setDisabledShield(boolean value) {
@@ -175,7 +175,7 @@ public class EntityDraugr extends EntityFrostBase implements IAttack {
     @Override
     public void initEntityAI() {
         super.initEntityAI();
-        this.tasks.addTask(4, new EntityDraugrMeleeAI<>(this, 1, 30, 4, 0.15F));
+        this.tasks.addTask(4, new EntityDraugrMeleeAI<>(this, 1, 30, 4, 0.35F));
         this.tasks.addTask(6, new EntityAIWanderAvoidWater(this, 1.0D));
         this.tasks.addTask(7, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<EntityPlayer>(this, EntityPlayer.class, 1, true, false, null));
@@ -313,16 +313,12 @@ public class EntityDraugr extends EntityFrostBase implements IAttack {
                         animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                     }
                 }
-                animator.setCustomLowerWalk(ANIM_WALK);
+                //animator.setCustomLowerWalk(ANIM_WALK);
             } else {
-                animator.setCustomLowerIdle(ANIM_IDLE);
-            }
-            //Model Adjustment
-            if(!this.isFightMode()) {
                 if(this.isHasShield() && !this.isDisabledShield()) {
-                    animator.setCustomUpperIdle(ANIM_MODEL_ADJUST_SHIELD);
+                    animator.setCustomUpperIdle("idle_shield");
                 } else {
-                    animator.setCustomUpperIdle(ANIM_MODEL_ADJUST);
+                    animator.setCustomUpperIdle(ANIM_IDLE);
                 }
             }
         }

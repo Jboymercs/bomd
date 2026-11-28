@@ -20,9 +20,9 @@ public class RenderEverator extends AzEntityRenderer<EntityEverator> {
     public RenderEverator(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityEverator>builder($ -> MODEL_RESLOC, entity ->
                                 entity.isInactiveMode() || entity.isAwake() ? TEXTURE_INACTIVE : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_INACTIVE))
-                        .addRenderLayer(new AzAutoGlowingLayer<>())
+                .setRenderType(entity -> entity.isInactiveMode() || entity.isAwake() ? RenderType.entityTranslucent(TEXTURE_INACTIVE) :
+                        RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();
@@ -31,7 +31,7 @@ public class RenderEverator extends AzEntityRenderer<EntityEverator> {
 
                         .setAnimatorProvider(() -> new EveratorAnimator("everator"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(1.2F)
                         .build()
                 , renderManager);
     }

@@ -209,10 +209,12 @@ public class EntityFriendlyCursedGolem extends EntityGaelonBase implements IAtta
     private void setTooAwake() {
         this.setInanimateState(false);
         this.setAwakeState(true);
+        this.setFullBodyUsage(true);
         animator.setStateAnim(ANIM_AWAKEN);
         this.playSound(SoundsHandler.CURSED_SENTINEL_AWAKE, 1.5f, 1.0F);
 
         addEvent(()-> {
+            this.setFullBodyUsage(false);
             this.setImmovable(false);
             this.setAwakeState(false);
         }, 50);
@@ -499,7 +501,7 @@ public class EntityFriendlyCursedGolem extends EntityGaelonBase implements IAtta
     @Override
     public void updateAnimations() {
         if(this.isInAnimateState()) {
-            animator.setStateAnim(ANIM_INANIMATE, true);
+            animator.setCustomUpperIdle(ANIM_INANIMATE);
         }
         if(!this.isInAnimateState() && !this.isAwakeState() && !this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
@@ -508,9 +510,11 @@ public class EntityFriendlyCursedGolem extends EntityGaelonBase implements IAtta
                     animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                 }
                 animator.setCustomLowerWalk(ANIM_WALK_LOWER);
-            } else if (!this.isFightMode()) {
-                animator.setCustomUpperIdle(ANIM_IDLE);
-
+            } else {
+                if(!this.isFightMode()) {
+                    animator.setCustomUpperIdle(ANIM_IDLE);
+                }
+                animator.setCustomLowerIdle("idle_lower");
             }
         }
     }

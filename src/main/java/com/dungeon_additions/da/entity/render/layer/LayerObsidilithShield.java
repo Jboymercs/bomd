@@ -49,71 +49,7 @@ public class LayerObsidilithShield implements AzRenderLayer<UUID, EntityObsidili
     }
 
     public void renderLayer(AzRendererPipelineContext<UUID, EntityObsidilith> context) {
-        AzRendererPipeline<UUID, EntityObsidilith> renderPipeline = context.rendererPipeline();
-        RenderType prevRenderType = context.renderType();
-        VertexConsumer prevVertexConsumer = context.vertexConsumer();
-        RenderType renderType = this.determineRenderType(context);
-        int prevPackedLight = context.packedLight();
-        float prevRed = context.red();
-        float prevGreen = context.green();
-        float prevBlue = context.blue();
-        float prevAlpha = context.alpha();
 
-        if(renderType != null) {
-            EmissiveLighting.preEmissiveTextureRendering();
-            Minecraft.getMinecraft().getRenderManager().renderEngine.bindTexture(TEXTURE_INNER_ORB);
-            GlStateManager.matrixMode(5890);
-            GlStateManager.loadIdentity();
-            //
-            float f = (float) context.animatable().ticksExisted + context.partialTick();
-            GlStateManager.translate(f * 0.02F, -0.005F, 0.0F);
-            GlStateManager.matrixMode(5888);
-            GlStateManager.enableBlend();
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 0.75F);
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            GlStateManager.disableCull();
-            Minecraft.getMinecraft().entityRenderer.setupFogColor(true);
-            //
-            context.setRenderType(renderType);
-            context.setPackedLight(240);
-            context.setVertexConsumer(context.multiBufferSource().getBuffer(renderType));
-            Minecraft.getMinecraft().entityRenderer.setupFogColor(false);
-            GlStateManager.matrixMode(5890);
-            GlStateManager.loadIdentity();
-            GlStateManager.matrixMode(5888);
-            GlStateManager.enableCull();
-            GlStateManager.enableLighting();
-            GlStateManager.disableBlend();
-            EmissiveLighting.postEmissiveTextureRendering();
-        }
-
-        context.setRenderType(prevRenderType);
-        context.setVertexConsumer(prevVertexConsumer);
-        context.setPackedLight(prevPackedLight);
-        context.setRed(prevRed);
-        context.setGreen(prevGreen);
-        context.setBlue(prevBlue);
-        context.setAlpha(prevAlpha);
-    }
-
-    protected RenderType determineRenderType(AzRendererPipelineContext<UUID, EntityObsidilith> context) {
-        AzRendererConfig<UUID, EntityObsidilith> config = context.rendererPipeline().config();
-        ResourceLocation textureLocation = config.textureLocation(context.currentEntity(), context.animatable());
-        {
-            Entity entity = (Entity) context.animatable();
-            boolean isInvisible = entity.isInvisible();
-            boolean appearsGlowing = entity.isGlowing();
-            boolean isPlayerInvisible = entity.isInvisibleToPlayer(ClientUtils.getClientPlayer());
-            if (isInvisible) {
-                if (!isPlayerInvisible) {
-                    return RenderType.itemEntityTranslucentCull(AutoGlowingTexture.getEmissiveResource(textureLocation));
-                } else {
-                    return appearsGlowing ? RenderType.outline(AutoGlowingTexture.getEmissiveResource(textureLocation)) : null;
-                }
-            } else {
-                return appearsGlowing ? AutoGlowingTexture.getOutlineRenderType(textureLocation) : AutoGlowingTexture.getRenderType(textureLocation);
-            }
-        }
     }
 
     @Override

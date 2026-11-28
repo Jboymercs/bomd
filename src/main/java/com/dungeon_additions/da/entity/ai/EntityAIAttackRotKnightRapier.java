@@ -67,8 +67,8 @@ public class EntityAIAttackRotKnightRapier<T extends EntityRotKnightRapier & IAt
         double distSq = this.entity.getDistanceSq(target.posX, target.getEntityBoundingBox().minY, target.posZ);
         boolean canSee = this.entity.getEntitySenses().canSee(target);
 
-        //move(target, distSq, canSee);
         move(target, distSq, canSee);
+
 
         if (distSq <= this.maxAttackDistSq && canSee) {
             this.attackTime--;
@@ -80,7 +80,7 @@ public class EntityAIAttackRotKnightRapier<T extends EntityRotKnightRapier & IAt
 
     public void move(EntityLivingBase target, double distSq, boolean canSee) {
         if(!entity.lockLook) {
-            if (distSq <= 2 && canSee) {
+            if (distSq <= 2 && canSee || entity.wantsTooStrafe && distSq <= 36 && canSee) {
                 this.entity.getNavigator().clearPath();
                 ++this.strafingTime;
             } else if (!this.entity.isRandomGetAway) {

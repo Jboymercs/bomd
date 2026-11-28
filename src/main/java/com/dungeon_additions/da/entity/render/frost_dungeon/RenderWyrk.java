@@ -27,7 +27,7 @@ public class RenderWyrk extends AzEntityRenderer<EntityWyrk> {
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("wyrk", false, false))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(0.45F)
                         .build()
                 , renderManager);
     }

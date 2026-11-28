@@ -4,7 +4,6 @@ import com.dungeon_additions.da.blocks.boss.BlockEnumBossSummonState;
 import com.dungeon_additions.da.config.MobConfig;
 import com.dungeon_additions.da.config.ModConfig;
 import com.dungeon_additions.da.entity.ai.IPitch;
-import com.dungeon_additions.da.entity.blossom.EntityAbstractVoidBlossom;
 import com.dungeon_additions.da.entity.frost_dungeon.great_wyrk.ActionWyrkLazer;
 import com.dungeon_additions.da.entity.frost_dungeon.great_wyrk.IMultiAction;
 import com.dungeon_additions.da.entity.tileEntity.TileEntityBossReSummon;
@@ -15,12 +14,12 @@ import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.ServerScaleUtil;
 import com.dungeon_additions.da.util.damage.ModDamageSource;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import mod.azure.azurelib.hitbox.AzHitboxHit;
 import net.minecraft.block.Block;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
-import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
@@ -36,25 +35,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.AzHitboxSet;
 
-import javax.annotation.Nonnull;
 
-public class EntityAbstractGreatWyrk extends EntityFrostBase implements IEntityMultiPart, IPitch, IDirectionalRender {
-
-    private final MultiPartEntityPart[] hitboxParts;
+public class EntityAbstractGreatWyrk extends EntityFrostBase implements AzHitboxHolder, IPitch, IDirectionalRender {
 
     protected static final byte stopLazerByte = 39;
     public IMultiAction lazerAttack =  new ActionWyrkLazer(this, stopLazerByte, (vec3d) -> {});
 
     public Vec3d renderLazerPos;
     public Vec3d prevRenderLazerPos;
-    private final MultiPartEntityPart model = new MultiPartEntityPart(this, "model", 0.0f, 0.0f);
-
-    private final MultiPartEntityPart corePart = new MultiPartEntityPart(this, "core", 2.5f, 1.5f);
-    private final MultiPartEntityPart foward_left_leg = new MultiPartEntityPart(this, "left_leg", 1.0F, 3.0f);
-    private final MultiPartEntityPart foward_right_leg = new MultiPartEntityPart(this, "left_leg", 1.0F, 3.0f);
-    private final MultiPartEntityPart back_left_leg = new MultiPartEntityPart(this, "left_leg", 1.0F, 3.0f);
-    private final MultiPartEntityPart back_right_leg = new MultiPartEntityPart(this, "left_leg", 1.0F, 3.0f);
 
     protected static final DataParameter<Float> LOOK = EntityDataManager.createKey(EntityAbstractGreatWyrk.class, DataSerializers.FLOAT);
 
@@ -115,14 +106,30 @@ public class EntityAbstractGreatWyrk extends EntityFrostBase implements IEntityM
     }
     public EntityAbstractGreatWyrk(World worldIn) {
         super(worldIn);
-        this.hitboxParts = new MultiPartEntityPart[]{model, corePart, foward_left_leg, foward_right_leg, back_left_leg, back_right_leg};
         this.setSize(4.0F, 3.5F);
     }
 
     public EntityAbstractGreatWyrk(World worldIn, float x, float y, float z) {
         super(worldIn, x, y, z);
-        this.hitboxParts = new MultiPartEntityPart[]{model, corePart, foward_left_leg, foward_right_leg, back_left_leg, back_right_leg};
         this.setSize(4.0F, 3.5F);
+    }
+
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("Torso", h -> h.offset(0, 12, 0).inflate(2))
+            .add("LFLeg")
+            .add("LFJoint", h -> h.damageMultiplier(0.2F).tag("armor"))
+            .add("RFLeg")
+            .add("RFJoint", h -> h.damageMultiplier(0.2F).tag("armor"))
+            .add("LBLeg")
+            .add("LBJoint", h -> h.damageMultiplier(0.2F).tag("armor"))
+            .add("RBLeg")
+            .add("RBJoint", h -> h.damageMultiplier(0.2F).tag("armor"))
+            .add("Belly", "Torso", h -> h.size(30, 5, 30).offset(0, -6, 0).damageMultiplier(1.3F))
+            .keepEntityBox(false).build();
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
     }
 
     @Override
@@ -234,57 +241,6 @@ public class EntityAbstractGreatWyrk extends EntityFrostBase implements IEntityM
     }
 
     @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        Vec3d[] avec3d = new Vec3d[this.hitboxParts.length];
-        for (int j = 0; j < this.hitboxParts.length; ++j) {
-            avec3d[j] = new Vec3d(this.hitboxParts[j].posX, this.hitboxParts[j].posY, this.hitboxParts[j].posZ);
-        }
-
-        this.setHitBoxPos(corePart, new Vec3d(0, 1, 0));
-        this.setHitBoxPos(foward_left_leg, new Vec3d(1.75, 0, 1.75));
-        this.setHitBoxPos(foward_right_leg, new Vec3d(-1.75, 0, 1.75));
-        this.setHitBoxPos(back_left_leg, new Vec3d(1.75, 0, -1.75));
-        this.setHitBoxPos(back_right_leg, new Vec3d(-1.75, 0, -1.75));
-        //HitBox Positions
-
-        Vec3d knightPos = this.getPositionVector();
-        ModUtils.setEntityPosition(model, knightPos);
-
-        for (int l = 0; l < this.hitboxParts.length; ++l) {
-            this.hitboxParts[l].prevPosX = avec3d[l].x;
-            this.hitboxParts[l].prevPosY = avec3d[l].y;
-            this.hitboxParts[l].prevPosZ = avec3d[l].z;
-        }
-
-    }
-
-    private void setHitBoxPos(Entity entity, Vec3d offset) {
-        Vec3d lookVel = ModUtils.getLookVec(this.getPitch(), this.renderYawOffset);
-        Vec3d center = this.getPositionVector().add(ModUtils.yVec(1.2));
-
-        Vec3d position = center.subtract(ModUtils.Y_AXIS.add(ModUtils.getAxisOffset(lookVel, offset)));
-        ModUtils.setEntityPosition(entity, position);
-
-    }
-
-    @Override
-    public World getWorld() {
-        return world;
-    }
-
-    @Override
-    public Entity[] getParts() {
-        return this.hitboxParts;
-    }
-
-
-    @Override
     public void setPitch(Vec3d look) {
         float prevLook = this.getPitch();
         float newLook = (float) ModUtils.toPitch(look);
@@ -312,16 +268,21 @@ public class EntityAbstractGreatWyrk extends EntityFrostBase implements IEntityM
     }
 
     //Damage Handling
+
+    private boolean hitFlag;
+
     @Override
-    public boolean attackEntityFromPart(@Nonnull MultiPartEntityPart part, @Nonnull DamageSource source, float damage) {
-        if(part == corePart) {
-            return this.attackEntityFrom(source, damage);
-        } else if (part == back_left_leg || part == back_right_leg || part == foward_left_leg || part == foward_right_leg){
-            this.playSound(SoundsHandler.BIG_WYRK_DEFLECT, 0.75f, 0.8f / (rand.nextFloat() * 0.4F + 0.4f));
-            return false;
-        } else {
-            return false;
+    public float onHitboxHit(AzHitboxHit hit, DamageSource source, float amount) {
+        if(hit.hasTag("armor")) {
+            this.playSound(SoundsHandler.BIG_WYRK_DEFLECT, 1f, 0.8f / (rand.nextFloat() * 0.4F + 0.4f));
+            this.hitFlag = true;
+            return 0;
         }
+        this.playSound(SoundsHandler.BIG_WYRK_HURT, 1f, 0.7f / (rand.nextFloat() * 0.4F + 0.4f));
+        if(ModConfig.boss_cap_damage_enabled && amount > MobConfig.great_wyrk_damage_cap) {
+            return MobConfig.great_wyrk_damage_cap;
+        }
+        return amount * hit.hitbox().damageMultiplier();
     }
 
     @Override
@@ -335,10 +296,6 @@ public class EntityAbstractGreatWyrk extends EntityFrostBase implements IEntityM
             return super.attackEntityFrom(source, amount * 0.15F);
         }
 
-        if(ModConfig.boss_cap_damage_enabled && amount > MobConfig.great_wyrk_damage_cap) {
-            return super.attackEntityFrom(source, MobConfig.great_wyrk_damage_cap);
-        }
-
         return super.attackEntityFrom(source, amount * 1.15F);
     }
 
@@ -350,11 +307,6 @@ public class EntityAbstractGreatWyrk extends EntityFrostBase implements IEntityM
             this.prevRenderLazerPos = dir;
         }
         this.renderLazerPos = dir;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
-        return SoundsHandler.BIG_WYRK_HURT;
     }
 
     @Override

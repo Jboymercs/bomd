@@ -2,6 +2,8 @@ package com.dungeon_additions.da.util.handlers;
 
 import com.dungeon_additions.da.animation.example.EntityExample;
 import com.dungeon_additions.da.animation.example.ModelExample;
+import com.dungeon_additions.da.animation.example.exampletwo.EntityAnimEverator;
+import com.dungeon_additions.da.animation.example.exampletwo.RenderAnimEverator;
 import com.dungeon_additions.da.blocks.desert_dungeon.RenderPuzzleMirror;
 import com.dungeon_additions.da.entity.EntityNetherAbberrant;
 import com.dungeon_additions.da.entity.ProjectileEndlessEnderpearl;
@@ -394,6 +396,8 @@ public class RenderHandler {
         RenderingRegistry.registerEntityRenderingHandler(EntityEverchosen.class, RenderEverchosenSword::new);
         //
         RenderingRegistry.registerEntityRenderingHandler(EntityEverchosenHammer.class, RenderEverChosenHammer::new);
+        //
+        RenderingRegistry.registerEntityRenderingHandler(EntityAnimEverator.class, RenderAnimEverator::new);
         //Puzzle Mirror
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPuzzleMirror.class, new RenderPuzzleMirror());
 

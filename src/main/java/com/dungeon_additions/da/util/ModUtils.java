@@ -26,6 +26,8 @@ import com.dungeon_additions.da.packets.MessageModParticles;
 import com.dungeon_additions.da.util.damage.Element;
 import com.dungeon_additions.da.util.damage.ModDamageSource;
 import com.dungeon_additions.da.util.interfaces.IModUtilsHandler;
+import com.sun.javafx.scene.traversal.Direction;
+import mod.azure.azurelib.hitbox.*;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
@@ -1667,6 +1669,88 @@ public class ModUtils {
      */
     public static float lerp(float pDelta, float pStart, float pEnd) {
         return pStart + pDelta * (pEnd - pStart);
+    }
+
+    public static void performHitscanAttack(World world, EntityLivingBase shooter, Vec3d startVec, Vec3d endVec, float baseDamage) {
+        // 1. Broad-phase search: find all entities along the ray path
+        AxisAlignedBB searchBox = new AxisAlignedBB(startVec.x, startVec.y, startVec.z, endVec.x, endVec.y, endVec.z).grow(1.5D);
+        List<Entity> candidates = world.getEntitiesInAABBexcluding(shooter, searchBox, e -> e instanceof EntityLivingBase && e.canBeCollidedWith());
+
+        EntityLivingBase closestTarget = null;
+        AzHitbox hitBoneBox = null;
+        double closestDistSq = startVec.squareDistanceTo(endVec);
+
+        for (Entity candidate : candidates) {
+            if (candidate instanceof AzHitboxHolder) {
+                // 2. Narrow-phase check: raycast directly against AzureLib's bone hitboxes
+                AzHitboxHit result = null;
+                if(AzHitboxes.raycast(candidate, startVec, endVec, h -> h.role() == AzHitboxRole.COMBAT).isPresent()) {
+                    result = AzHitboxes.raycast(candidate, startVec, endVec, h -> h.role() == AzHitboxRole.COMBAT).get();
+                }
+                if (result != null) {
+                    double distSq = startVec.squareDistanceTo(result.location());
+                    if (distSq < closestDistSq) {
+                        closestDistSq = distSq;
+                        closestTarget = (EntityLivingBase) candidate;
+                        hitBoneBox = result.hitbox();
+                    }
+                }
+            } else {
+                // Cancel attack if this doesn't work
+                closestTarget = null;
+            }
+        }
+
+        // 4. Apply scaled damage based on which bone hitbox was struck
+        if (closestTarget != null) {
+            float multiplier = (hitBoneBox != null) ? hitBoneBox.damageMultiplier() : 1.0F;
+            DamageSource source = (shooter instanceof EntityPlayer)
+                    ? DamageSource.causePlayerDamage((EntityPlayer) shooter)
+                    : DamageSource.causeMobDamage(shooter);
+
+            closestTarget.attackEntityFrom(source, baseDamage * multiplier);
+        }
+    }
+
+    public static void performHitscanAttackplayer(World world, EntityLivingBase shooter, Vec3d startVec, Vec3d endVec, float baseDamage) {
+        // 1. Broad-phase search: find all entities along the ray path
+        AxisAlignedBB searchBox = new AxisAlignedBB(startVec.x, startVec.y, startVec.z, endVec.x, endVec.y, endVec.z).grow(1.1D);
+        List<Entity> candidates = world.getEntitiesInAABBexcluding(shooter, searchBox, e -> e instanceof EntityLivingBase && e.canBeCollidedWith());
+
+        EntityLivingBase closestTarget = null;
+        AzHitbox hitBoneBox = null;
+        double closestDistSq = startVec.squareDistanceTo(endVec);
+
+        for (Entity candidate : candidates) {
+            if (candidate instanceof AzHitboxHolder) {
+                // 2. Narrow-phase check: raycast directly against AzureLib's bone hitboxes
+                AzHitboxHit result = null;
+                if(AzHitboxes.raycast(candidate, startVec, endVec, h -> h.role() == AzHitboxRole.COMBAT).isPresent()) {
+                    result = AzHitboxes.raycast(candidate, startVec, endVec, h -> h.role() == AzHitboxRole.COMBAT).get();
+                }
+                if (result != null) {
+                    double distSq = startVec.squareDistanceTo(result.location());
+                    if (distSq < closestDistSq) {
+                        closestDistSq = distSq;
+                        closestTarget = (EntityLivingBase) candidate;
+                        hitBoneBox = result.hitbox();
+                    }
+                }
+            } else {
+                // Cancel attack if this doesn't work
+                closestTarget = null;
+            }
+        }
+
+        // 4. Apply scaled damage based on which bone hitbox was struck
+        if (closestTarget != null) {
+            float multiplier = (hitBoneBox != null) ? hitBoneBox.damageMultiplier() : 1.0F;
+            DamageSource source = (shooter instanceof EntityPlayer)
+                    ? DamageSource.causePlayerDamage((EntityPlayer) shooter)
+                    : DamageSource.causeMobDamage(shooter);
+
+            closestTarget.attackEntityFrom(source, baseDamage * multiplier);
+        }
     }
 
 }

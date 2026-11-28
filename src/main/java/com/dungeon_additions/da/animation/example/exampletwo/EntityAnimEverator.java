@@ -1,10 +1,8 @@
 package com.dungeon_additions.da.animation.example.exampletwo;
 
-import akka.japi.pf.FI;
 import com.dungeon_additions.da.animation.EZAnimation;
 import com.dungeon_additions.da.animation.EZAnimationHandler;
 import com.dungeon_additions.da.animation.IAnimatedEntity;
-import com.dungeon_additions.da.config.ModConfig;
 import com.dungeon_additions.da.entity.EntityAbstractBase;
 import com.dungeon_additions.da.entity.ai.EntityAiTimedAttack;
 import com.dungeon_additions.da.entity.ai.IAttack;
@@ -29,13 +27,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class EntityEverator extends EntityAbstractBase implements IAnimatedEntity, IAttack {
+public class EntityAnimEverator extends EntityAbstractBase implements IAnimatedEntity, IAttack {
 
     //Here is where you create animations for the entity and a simple statement of how long they are in ticks
     public static final EZAnimation ANIMATION_ATTACK_MOB = EZAnimation.create(40);
     public static final EZAnimation ANIMATION_SWING_HEAD = EZAnimation.create(20);
 
-    protected static final DataParameter<Boolean> FIGHT_MODES = EntityDataManager.createKey(EntityEverator.class, DataSerializers.BOOLEAN);
+    protected static final DataParameter<Boolean> FIGHT_MODES = EntityDataManager.createKey(EntityAnimEverator.class, DataSerializers.BOOLEAN);
 
     //Used for the combat AI IGNORE
     private Consumer<EntityLivingBase> prevAttack;
@@ -45,11 +43,11 @@ public class EntityEverator extends EntityAbstractBase implements IAnimatedEntit
     //just a variable that holds what the current animation is
     private EZAnimation currentAnimation;
 
-    public EntityEverator(World worldIn, float x, float y, float z) {
+    public EntityAnimEverator(World worldIn, float x, float y, float z) {
         super(worldIn, x, y, z);
     }
 
-    public EntityEverator(World worldIn) {
+    public EntityAnimEverator(World worldIn) {
         super(worldIn);
     }
 
@@ -100,7 +98,7 @@ public class EntityEverator extends EntityAbstractBase implements IAnimatedEntit
         super.initEntityAI();
         this.tasks.addTask(1, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIWander(this, 1.0D));
-        this.tasks.addTask(4, new EntityAiTimedAttack<EntityEverator>(this, 1.3D, 60, 3, 0.3F));
+        this.tasks.addTask(4, new EntityAiTimedAttack<EntityAnimEverator>(this, 1.3D, 60, 3, 0.3F));
         this.tasks.addTask(8, new EntityAILookIdle(this));
         this.targetTasks.addTask(3, new EntityAIHurtByTarget(this, false));
 

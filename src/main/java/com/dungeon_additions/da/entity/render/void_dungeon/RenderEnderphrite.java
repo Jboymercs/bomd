@@ -26,7 +26,7 @@ public class RenderEnderphrite extends AzEntityRenderer<EntityEnderphrite> {
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("enderphrite", false, true))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(0.6F)
                         .build()
                 , renderManager);
     }

@@ -25,6 +25,7 @@ public class RenderFlameKnight extends AzEntityRenderer<EntityFlameKnight> {
     public RenderFlameKnight(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityFlameKnight>builder(MODEL_RESLOC, TEXTURE)
                         .setRenderType(RenderType.entityTranslucent(TEXTURE))
+                        .addRenderLayer(new LayerFlameHat())
                         .addRenderLayer(new AzBlockAndItemLayer<UUID, EntityFlameKnight>() {
                     @Override
                     public ItemStack itemStackForBone(AzBone bone, EntityFlameKnight animatable) {
@@ -51,10 +52,10 @@ public class RenderFlameKnight extends AzEntityRenderer<EntityFlameKnight> {
                             ItemStack itemStack,
                             EntityFlameKnight animatable
                     ) {
-                        context.poseStack().mulPose(Vector3f.XP.rotationDegrees(90));
+                        context.poseStack().mulPose(Vector3f.XP.rotationDegrees(-90));
                         context.poseStack().mulPose(Vector3f.YP.rotationDegrees(0));
                         context.poseStack().mulPose(Vector3f.ZP.rotationDegrees(0f));
-                        context.poseStack().translate(0D, -0.1D, 0D);
+                        context.poseStack().translate(0D, 0D, 0D);
                         context.poseStack().scale(0.75f, 0.75f, 0.75f);
                         super.renderItemForBone(context, bone, itemStack, animatable);
                     }
@@ -67,7 +68,6 @@ public class RenderFlameKnight extends AzEntityRenderer<EntityFlameKnight> {
 
                         .setAnimatorProvider(() -> new FlameKnightAnimator("flame_knight"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .addRenderLayer(new LayerFlameHat())
                         .setShadowRadius(0.4F)
                         .build()
                 , renderManager);

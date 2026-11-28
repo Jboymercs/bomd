@@ -1,6 +1,6 @@
 package com.dungeon_additions.da.entity.render;
 
-import com.dungeon_additions.da.animation.AzLib.DaEntityAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.ChevalierAnimator;
 import com.dungeon_additions.da.entity.rot_knights.EntityChevalier;
 import com.dungeon_additions.da.util.ModReference;
 import mod.azure.azurelib.render.entity.AzEntityRenderer;
@@ -23,9 +23,9 @@ public class RenderChevalier extends AzEntityRenderer<EntityChevalier> {
                             return contextPipeline;
                         })
 
-                        .setAnimatorProvider(() -> new DaEntityAnimator<>("chevalier", false, true))
+                        .setAnimatorProvider(() -> new ChevalierAnimator("chevalier"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(0.55F)
                         .build()
                 , renderManager);
     }

@@ -1,13 +1,13 @@
 package com.dungeon_additions.da.entity.render;
 
-import com.dungeon_additions.da.animation.AzLib.DaEntityAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.RotKnightRapierAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.RotKnightTestAnimator;
 import com.dungeon_additions.da.entity.rot_knights.EntityRotKnightRapier;
 import com.dungeon_additions.da.util.ModReference;
 import mod.azure.azurelib.model.AzBone;
 import mod.azure.azurelib.render.AzRendererPipelineContext;
 import mod.azure.azurelib.render.entity.AzEntityRenderer;
 import mod.azure.azurelib.render.entity.AzEntityRendererConfig;
-import mod.azure.azurelib.render.layer.AzAutoGlowingLayer;
 import mod.azure.azurelib.render.layer.AzBlockAndItemLayer;
 import mod.azure.azurelib.render.vertex.RenderType;
 import mod.azure.azurelib.util.math.Vector3f;
@@ -28,10 +28,10 @@ public class RenderRotKnightRapier extends AzEntityRenderer<EntityRotKnightRapie
     public RenderRotKnightRapier(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityRotKnightRapier>builder($ -> MODEL_RESLOC, entity -> entity.getSkin() == 4 ? TEXTURE_FOUR :
                                 entity.getSkin() == 3 ? TEXTURE_THREE : entity.getSkin() == 2 ? TEXTURE_TWO : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_TWO))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_THREE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_FOUR))
+                .setRenderType(entity -> entity.getSkin() == 4 ? RenderType.entityTranslucent(TEXTURE_FOUR) :
+                        entity.getSkin() == 3 ? RenderType.entityTranslucent(TEXTURE_THREE) : entity.getSkin() == 2 ? RenderType.entityTranslucent(TEXTURE_TWO) :
+                                RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                 .addRenderLayer(new AzBlockAndItemLayer< UUID, EntityRotKnightRapier>() {
                     @Override
                     public ItemStack itemStackForBone(AzBone bone, EntityRotKnightRapier animatable) {
@@ -61,8 +61,8 @@ public class RenderRotKnightRapier extends AzEntityRenderer<EntityRotKnightRapie
                         context.poseStack().mulPose(Vector3f.XP.rotationDegrees(90));
                         context.poseStack().mulPose(Vector3f.YP.rotationDegrees(0));
                         context.poseStack().mulPose(Vector3f.ZP.rotationDegrees(0f));
-                        context.poseStack().translate(0D, -0.1D, 0D);
-                        context.poseStack().scale(0.75f, 0.75f, 0.75f);
+                        context.poseStack().translate(0D, 0D, -0.05D);
+                        context.poseStack().scale(1f, 1f, 1f);
                         super.renderItemForBone(context, bone, itemStack, animatable);
                     }
                 })
@@ -72,8 +72,8 @@ public class RenderRotKnightRapier extends AzEntityRenderer<EntityRotKnightRapie
                             return contextPipeline;
                         })
 
-                        .setAnimatorProvider(() -> new DaEntityAnimator<>("rot_knight_r", false, true))
-                        .setShadowRadius(0.3F)
+                        .setAnimatorProvider(() -> new RotKnightTestAnimator("rot_knight_r"))
+                        .setShadowRadius(0.55F)
                         .build()
                 , renderManager);
     }

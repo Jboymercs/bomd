@@ -169,7 +169,6 @@ public class EntityObsidilith extends EntityEndBase implements IAttack, IScreenS
 
     public void onSummonBoss() {
         this.setSummonState(true);
-        animator.setStateAnim(ANIM_SUMMON);
         addEvent(()-> {
             this.setSummonState(false);
         }, 30);
@@ -861,6 +860,9 @@ public class EntityObsidilith extends EntityEndBase implements IAttack, IScreenS
 
     @Override
     public void updateAnimations() {
+        if(this.isSummonState()) {
+            animator.performAttack(ANIM_SUMMON);
+        }
         if(!this.isSummonState() && !this.isDeathState()) {
             animator.setCustomUpperIdle(ANIM_IDLE);
         }
@@ -959,7 +961,7 @@ public class EntityObsidilith extends EntityEndBase implements IAttack, IScreenS
             this.clearEvents();
         }
         this.setDeathState(true);
-        animator.setStateAnim(ANIM_DEATH);
+        animator.performAttack(ANIM_DEATH);
         this.setFullBodyUsage(true);
         this.setImmovable(true);
         this.setShaking(true);

@@ -76,7 +76,6 @@ public class EntityUltraAttack extends EntityGaelonBase {
 
     private void doSummon() {
         this.setSummonState(true);
-        animator.setStateAnim(ANIM_SUMMON);
         addEvent(()-> {
                 this.setSummonState(false);
         }, 20);
@@ -232,6 +231,9 @@ public class EntityUltraAttack extends EntityGaelonBase {
 
     @Override
     public void updateAnimations() {
+        if(this.isSummonState()) {
+            animator.setStateAnim(ANIM_SUMMON);
+        }
         if(!this.isSummonState() && !this.isDeathState()) {
             animator.setStateAnim(ANIM_IDLE, true);
         }

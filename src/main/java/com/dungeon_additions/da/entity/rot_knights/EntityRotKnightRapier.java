@@ -2,10 +2,8 @@ package com.dungeon_additions.da.entity.rot_knights;
 
 import com.dungeon_additions.da.animation.AzLib.DaEntityAnimDispatcher;
 import com.dungeon_additions.da.config.MobConfig;
-import com.dungeon_additions.da.entity.EntityAbstractBase;
 import com.dungeon_additions.da.entity.ai.EntityAIAttackRotKnightRapier;
 import com.dungeon_additions.da.entity.ai.IAttack;
-import com.dungeon_additions.da.entity.frost_dungeon.draugr.EntityDraugr;
 import com.dungeon_additions.da.init.ModItems;
 import com.dungeon_additions.da.util.ModRand;
 import com.dungeon_additions.da.util.ModReference;
@@ -36,9 +34,11 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.World;
+import org.lwjgl.Sys;
 
 
 import javax.annotation.Nullable;
@@ -82,6 +82,8 @@ public class EntityRotKnightRapier extends EntityRotBase implements IAttack {
     private int blockTimer = 80;
     private final DaEntityAnimDispatcher animator = new DaEntityAnimDispatcher(this, true);
     private final MoveAnalysis moveAnalysis;
+    public boolean wantsTooStrafe = false;
+    private int strafeTimer = 0;
 
     public EntityRotKnightRapier(World worldIn, float x, float y, float z) {
         super(worldIn, x, y, z);
@@ -200,6 +202,18 @@ public class EntityRotKnightRapier extends EntityRotBase implements IAttack {
             }
         }
 
+        //random strafing
+        if(!wantsTooStrafe && rand.nextInt(100) == 0) {
+            wantsTooStrafe = true;
+            strafeTimer = 100 + ModRand.range(1, 150);
+        } else {
+            if(strafeTimer > 0) {
+                strafeTimer--;
+            } else if (wantsTooStrafe) {
+                wantsTooStrafe = false;
+            }
+        }
+
     }
 
     private void endIdleState() {
@@ -215,7 +229,7 @@ public class EntityRotKnightRapier extends EntityRotBase implements IAttack {
     @Override
     public void initEntityAI() {
         super.initEntityAI();
-        this.tasks.addTask(4, new EntityAIAttackRotKnightRapier<>(this, 1.1, 20, 6, 0F));
+        this.tasks.addTask(4, new EntityAIAttackRotKnightRapier<>(this, 1.1, 20, 6, 0.3F));
         this.tasks.addTask(6, new EntityAIWanderAvoidWater(this, 1.0D));
         this.tasks.addTask(7, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<EntityPlayer>(this, EntityPlayer.class, 1, true, false, null));
@@ -242,7 +256,7 @@ public class EntityRotKnightRapier extends EntityRotBase implements IAttack {
             prevAttack = ModRand.choice(attacks, rand, weights).next();
             prevAttack.accept(target);
         }
-        return 25;
+        return prevAttack == randomGetAway ? 100 : 15 + ModRand.range(1, 30);
     }
 
     private final Consumer<EntityLivingBase> drink_potion = (target) -> {
@@ -435,19 +449,13 @@ public class EntityRotKnightRapier extends EntityRotBase implements IAttack {
     @Override
     public void updateAnimations() {
         if(this.isIdleMode()) {
-            animator.setStateAnim(ANIM_SELECTION_STRING, true);
+            animator.setCustomUpperIdle(ANIM_SELECTION_STRING);
         }
 
-        if(!this.isIdleMode() && !this.isFullBodyUsage()) {
-            boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
-            if(isMovingOnGround) {
-                if(!this.isFightMode()) {
-                    animator.setCustomUpperWalk(ANIM_WALK_UPPER);
-                }
-                animator.setCustomLowerWalk(ANIM_WALK_LOWER);
-            } else if(!this.isFightMode()) {
+        //Since we now have dynamic moving on this model. It just needs idle
+        if(!this.isIdleMode() && !this.isFullBodyUsage() && !this.isFightMode()) {
                 animator.setCustomUpperIdle(ANIM_IDLE);
-            }
+                animator.setCustomLowerIdle("idle_lower");
         }
     }
 
@@ -571,7 +579,9 @@ public class EntityRotKnightRapier extends EntityRotBase implements IAttack {
     @Override
     protected void playStepSound(BlockPos pos, Block blockIn)
     {
-        this.playSound(SoundsHandler.ROT_KNIGHT_WALK, 0.4F, 0.4f + ModRand.getFloat(0.3F));
+        if(!this.isFullBodyUsage()) {
+            this.playSound(SoundsHandler.ROT_KNIGHT_WALK, 0.8F, 1f + ModRand.getFloat(0.3F));
+        }
     }
 
     @Override

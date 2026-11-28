@@ -38,13 +38,15 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.AzHitboxSet;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, IScreenShake {
+public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, IScreenShake, AzHitboxHolder {
     private int shakeTime = 0;
     private final String ANIM_SWING = "swing";
     private final String ANIM_DOUBLE_SWING = "swing_two";
@@ -103,6 +105,25 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
         this.hemorrhage_resistance = 0.8F;
         this.falter_resistance = 1.7F;
         this.moveAnalysis = new MoveAnalysis(this);
+    }
+
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("LArm", h -> h.anchor().size(6, 16, 6).offset(0, -16, 0).inflate(6))
+            .add("Torso")
+            .add("LowerTorso")
+            .add("LLeg")
+            .add("RLeg")
+            .add("Head", h -> h.size(8).offset(0, -2, 0).inflate(1))
+            .add("LArm_2", "LArm", h -> h)
+            .add("RArm")
+            .add("CannonTip")
+            .add("Spikes")
+            .keepEntityBox(false)
+            .build();
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
     }
 
     @Override
@@ -183,10 +204,12 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
     private void setTooAwake() {
         this.setInanimateState(false);
         this.setAwakeState(true);
+        this.setFullBodyUsage(true);
         animator.setStateAnim(ANIM_AWAKEN);
         this.playSound(SoundsHandler.CURSED_SENTINEL_AWAKE, 1.5f, 1.0F);
 
         addEvent(()-> {
+            this.setFullBodyUsage(false);
             this.setImmovable(false);
             this.setAwakeState(false);
         }, 50);
@@ -369,11 +392,8 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
           addEvent(()-> this.playSound(SoundsHandler.REANIMATE_SWING, 0.8f, 0.2f / (rand.nextFloat() * 0.4f + 0.2f)), 22);
 
           addEvent(()-> {
-              Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1.1, 1.2, 0)));
-              DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).disablesShields().build();
-              float damage =(float) (this.getAttack());
-              ModUtils.handleAreaImpact(2f, (e) -> damage, this, offset, source, 0.5f, 0, false, 0.5F);
-          }, 26);
+            this.attackEntityWithHitBox("LArm", 7, 3F, ModDamageSource.MOB, true, this.getAttack(), 0.5F, 0.5F);
+          }, 22);
 
           addEvent(()-> {
               this.setImmovable(true);
@@ -394,11 +414,8 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
           addEvent(()-> this.playSound(SoundsHandler.REANIMATE_SWING, 0.8f, 0.2f / (rand.nextFloat() * 0.4f + 0.2f)), 54);
 
           addEvent(()-> {
-              Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1.1, 1.2, 0)));
-              DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).disablesShields().build();
-              float damage =(float) (this.getAttack());
-              ModUtils.handleAreaImpact(2f, (e) -> damage, this, offset, source, 0.5f, 0, false, 0.5F);
-          }, 59);
+              this.attackEntityWithHitBox("LArm", 6, 3F, ModDamageSource.MOB, true, this.getAttack(), 0.5F, 0.5F);
+          }, 57);
 
           addEvent(()-> {
               this.setImmovable(true);
@@ -423,11 +440,8 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
           }, 15);
           addEvent(()-> this.playSound(SoundsHandler.REANIMATE_SWING, 0.8f, 0.2f / (rand.nextFloat() * 0.4f + 0.2f)), 22);
           addEvent(()-> {
-              Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1.1, 1.2, 0)));
-              DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).disablesShields().build();
-              float damage =(float) (this.getAttack());
-              ModUtils.handleAreaImpact(2f, (e) -> damage, this, offset, source, 0.5f, 0, false, 0.5F);
-          }, 26);
+              this.attackEntityWithHitBox("LArm", 7, 3F, ModDamageSource.MOB, true, this.getAttack(), 0.5F, 0.5F);
+          }, 22);
 
           addEvent(()-> {
             this.setImmovable(true);
@@ -468,7 +482,7 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
     @Override
      public void updateAnimations() {
         if(this.isInAnimateState()) {
-            animator.setStateAnim(ANIM_INANIMATE, true);
+            animator.setCustomUpperIdle(ANIM_INANIMATE);
         }
         if(!this.isInAnimateState() && !this.isAwakeState() && !this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
@@ -477,9 +491,11 @@ public class EntityCursedSentinel extends EntityGaelonBase implements IAttack, I
                     animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                 }
                 animator.setCustomLowerWalk(ANIM_WALK_LOWER);
-            } else if (!this.isFightMode()) {
-                animator.setCustomUpperIdle(ANIM_IDLE);
-
+            } else {
+                if(!this.isFightMode()) {
+                    animator.setCustomUpperIdle(ANIM_IDLE);
+                }
+                animator.setCustomLowerIdle("idle_lower");
             }
         }
     }

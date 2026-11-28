@@ -121,6 +121,12 @@ public class EntityNetherAbberrant extends EntityFlameBase implements IAttack {
     }
 
     @Override
+    public void onUpdate() {
+        super.onUpdate();
+        this.moveAnalysis.update();
+    }
+
+    @Override
     public void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(24D);

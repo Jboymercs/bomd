@@ -29,9 +29,9 @@ public class RenderGreatWyrk extends AzEntityRenderer<EntityGreatWyrk> {
     public RenderGreatWyrk(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityGreatWyrk>builder($ -> MODEL_RESLOC, entity ->
                 entity.hurtTime > 0 || entity.isSummonBoss() ? TEXTURE_TWO :TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_TWO))
-                        .addRenderLayer(new AzAutoGlowingLayer<>())
+                        .setRenderType(entity -> entity.hurtTime > 0 || entity.isSummonBoss() ? RenderType.entityTranslucent(TEXTURE_TWO)
+                                : RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();
@@ -40,7 +40,7 @@ public class RenderGreatWyrk extends AzEntityRenderer<EntityGreatWyrk> {
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("great_wyrk", false, false))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.4F)
+                        .setShadowRadius(1.2F)
                         .build()
                 , renderManager);
     }

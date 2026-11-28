@@ -1568,6 +1568,42 @@
 					}
 				}
 			}
+		},
+		"idle_lower": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"LowerTorso": {
+					"rotation": {
+						"0": {
+							"vector": [-5, 0, 0]
+						},
+						"2": {
+							"vector": [-5, 0, 0]
+						}
+					}
+				},
+				"LLeg": {
+					"rotation": {
+						"0": {
+							"vector": [0, 0, 0]
+						},
+						"2": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"RLeg": {
+					"rotation": {
+						"0": {
+							"vector": [0, 0, 0]
+						},
+						"2": {
+							"vector": [0, 0, 0]
+						}
+					}
+				}
+			}
 		}
 	},
 	"geckolib_format_version": 2

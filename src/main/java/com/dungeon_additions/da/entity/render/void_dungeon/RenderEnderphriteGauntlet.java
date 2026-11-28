@@ -26,7 +26,7 @@ public class RenderEnderphriteGauntlet extends AzEntityRenderer<EntityEnderphrit
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("enderphrite", false, true))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(0.6F)
                         .build()
                 , renderManager);
     }

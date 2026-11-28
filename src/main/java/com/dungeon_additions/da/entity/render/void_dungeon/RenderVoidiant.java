@@ -32,7 +32,7 @@ public class RenderVoidiant extends AzEntityRenderer<EntityVoidiant> {
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("voidiant", false, true, "HeadJ"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(0.7F)
                         .build()
                 , renderManager);
     }

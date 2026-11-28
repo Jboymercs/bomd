@@ -1,6 +1,7 @@
 package com.dungeon_additions.da.init;
 
 import com.dungeon_additions.da.Main;
+import com.dungeon_additions.da.animation.example.exampletwo.EntityAnimEverator;
 import com.dungeon_additions.da.config.ModConfig;
 import com.dungeon_additions.da.entity.*;
 import com.dungeon_additions.da.entity.blossom.*;
@@ -128,6 +129,7 @@ public class ModEntities {
         //One day, you'll be back in game my son
        // registerEntityWithID("wreath_knight", EntityWreathKnight.class, ENTITY_START_ID++, 50, void_blossom);
         //Rotten Hold
+        registerEntityWithID("animeverator", EntityAnimEverator.class, ENTITY_START_ID++, 50, roh);
         registerEntityWithID("ancient_fallen", EntityRotKnightBoss.class, ENTITY_START_ID++, 50, rot_knight_boss);
         registerEntityWithID("ancient_knight", EntityRotKnight.class, ENTITY_START_ID++, 70, rot_knights);
         registerEntityWithID("chevalier", EntityChevalier.class, ENTITY_START_ID++, 60, chevalier);

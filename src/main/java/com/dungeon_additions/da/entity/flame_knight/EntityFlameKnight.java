@@ -233,7 +233,6 @@ public class EntityFlameKnight extends EntityFlameBase implements IAttack, IScre
         world.spawnEntity(this);
         this.setFullBodyUsage(true);
         this.setSummon(true);
-        animator.setStateAnim(ANIM_SET_SUMMON);
         this.setImmovable(true);
         this.lockLook = true;
         actor.setDead();
@@ -259,7 +258,6 @@ public class EntityFlameKnight extends EntityFlameBase implements IAttack, IScre
         this.setSetSpawnLoc(true);
         this.setFullBodyUsage(true);
         this.setSummon(true);
-        animator.setStateAnim(ANIM_SET_SUMMON);
         this.setImmovable(true);
         this.lockLook = true;
         addEvent(()-> this.playSound(SoundsHandler.B_KNIGHT_MOVEMENT_ARMOR, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 40);
@@ -371,18 +369,25 @@ public class EntityFlameKnight extends EntityFlameBase implements IAttack, IScre
     @Override
     public void updateAnimations() {
         if(this.isLostHead()) {
-            animator.setCustomLowerIdle(ANIM_LOST_HEAD);
+            animator.setStateAnimTwo(ANIM_LOST_HEAD, true);
+        }
+
+        if(this.isSummon()) {
+            animator.performAttack(ANIM_SET_SUMMON);
         }
 
         if(!this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             if(isMovingOnGround) {
                 if(!this.isFightMode() && !this.isBlockMotion() && !this.isSummon() && !this.isDeathPlay()) {
-                    animator.setCustomUpperWalk(ANIMATION_WALK_UPPER);
+                  //  animator.setCustomUpperWalk(ANIMATION_WALK_UPPER);
                 }
-                animator.setCustomLowerWalk(ANIMATION_WALK_LOWER);
+               // animator.setCustomLowerWalk(ANIMATION_WALK_LOWER);
             } else if(!this.isFightMode() && !this.isBlockMotion() && !this.isSummon() && !this.isDeathPlay()) {
-                animator.setCustomUpperIdle(ANIMATION_IDLE);
+                if(!this.isFightMode()) {
+                    animator.setCustomUpperIdle(ANIMATION_IDLE);
+                }
+                //animator.setCustomLowerIdle("idle_lower");
             }
         }
     }
@@ -666,7 +671,7 @@ public class EntityFlameKnight extends EntityFlameBase implements IAttack, IScre
         this.setFightMode(true);
         this.setFullBodyUsage(true);
         this.setPhaseTransistion(true);
-        animator.setStateAnim(ANIM_PHASE_TRANSITION);
+        animator.performAttack(ANIM_PHASE_TRANSITION);
         this.setImmovable(true);
         this.hasStartedPhase = true;
         this.fixState = false;
@@ -1824,7 +1829,7 @@ public class EntityFlameKnight extends EntityFlameBase implements IAttack, IScre
             this.clearEvents();
         }
         this.setDeathPlay(true);
-        animator.setStateAnim(ANIM_DEATH);
+        animator.performAttack(ANIM_DEATH);
         this.setFullBodyUsage(true);
         this.setImmovable(true);
         this.setFightMode(false);

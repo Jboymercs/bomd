@@ -230,7 +230,7 @@ public class EntityRotKnightBoss extends EntityRotBase implements IAttack, IEnti
         this.dataManager.register(PARRY, Boolean.valueOf(false));
         this.dataManager.register(ROTTEN_AMBITION, Boolean.valueOf(false));
         this.dataManager.register(PIERCE_CONTINUE, Boolean.valueOf(false));
-        this.dataManager.register(HIDE_ARM_STATE, Boolean.valueOf(false));
+        this.dataManager.register(HIDE_ARM_STATE, Boolean.valueOf(true));
         this.dataManager.register(SUMMON, Boolean.valueOf(false));
         this.dataManager.register(HAD_PREVIOUS_TARGET, Boolean.valueOf(false));
         this.dataManager.register(SET_SPAWN_LOC, Boolean.valueOf(false));
@@ -604,7 +604,7 @@ public class EntityRotKnightBoss extends EntityRotBase implements IAttack, IEnti
       animator.performAttack(ANIM_CAST_LINE_SWORD);
       addEvent(()-> {
           this.setImmovable(true);
-      }, 15);
+      }, 10);
 
       addEvent(()-> this.playSound(SoundsHandler.ROT_KNIGHT_CAST, 1.0f, 1.0f / (rand.nextFloat() * 0.4F + 0.4f)), 15);
       addEvent(()-> world.setEntityState(this, ModUtils.SECOND_PARTICLE_BYTE), 20);
@@ -619,7 +619,7 @@ public class EntityRotKnightBoss extends EntityRotBase implements IAttack, IEnti
       }, 45);
       addEvent(()-> {
         this.setFightMode(false);
-      }, 30);
+      }, 55);
     };
 
     private boolean setAuraParticle = false;
@@ -951,29 +951,23 @@ public class EntityRotKnightBoss extends EntityRotBase implements IAttack, IEnti
     @Override
     public void updateAnimations() {
         if(this.isHideArms()) {
-            animator.setCustomLowerIdle(ANIM_HIDE_ARMS);
+            animator.setStateAnim(ANIM_HIDE_ARMS, true);
+        } else {
+            animator.setStateAnim("show_arm", true);
         }
         if(this.isSummon()) {
-            animator.setStateAnim(ANIM_SUMMON);
+            animator.performAttack(ANIM_SUMMON);
         }
         if(this.isDeathState()) {
-            animator.setStateAnim(ANIM_DEATH);
+            animator.performAttack(ANIM_DEATH);
         }
         if(this.isPhaseTransition()) {
-            animator.setStateAnim(ANIM_PHASE_TRANSITION);
+            animator.performAttack(ANIM_PHASE_TRANSITION);
         }
 
         if(!this.isPhaseTransition() && !this.isDeathState() && !this.isSummon()) {
-            if(!this.isFullBodyUsage()) {
-                boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
-                if(isMovingOnGround) {
-                    if(!this.isFightMode()) {
-                        animator.setCustomUpperWalk(ANIM_WALK_UPPER);
-                    }
-                    animator.setCustomLowerWalk(ANIM_WALK);
-                } else if (!this.isFightMode()) {
-                    animator.setCustomUpperIdle(ANIM_IDLE);
-                }
+            if(!this.isFullBodyUsage() && !this.isFightMode()) {
+                animator.setCustomUpperIdle(ANIM_IDLE);
             }
         }
     }
@@ -1135,7 +1129,7 @@ public class EntityRotKnightBoss extends EntityRotBase implements IAttack, IEnti
 
     private void doBlockAction() {
         this.setParry(true);
-        animator.performCombo(ANIM_PARRY);
+        animator.performAttack(ANIM_PARRY);
         this.setFightMode(true);
         this.blockTimer = 60;
         this.isRandomGetAway = true;

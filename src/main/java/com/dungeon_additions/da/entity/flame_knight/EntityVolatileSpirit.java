@@ -863,9 +863,9 @@ public class EntityVolatileSpirit extends EntityFlameBase implements IAttack, IS
 
     @Override
     public void updateAnimations() {
+        animator.setStateAnim(ANIM_ORB_IDLE, true);
+        animator.setStateAnimTwo(ANIM_IDLE, true);
         animator.setCustomLowerIdle(ANIM_SHIELD_IDLE);
-        animator.setCustomUpperWalk(ANIM_ORB_IDLE);
-        animator.setCustomLowerWalk(ANIM_IDLE);
         if(!this.isFightMode() && !this.isBlockAction()) {
             animator.setCustomUpperIdle(ANIM_BODY_IDLE);
         }
@@ -980,7 +980,7 @@ public class EntityVolatileSpirit extends EntityFlameBase implements IAttack, IS
 
     public void doBlockAction() {
         this.setBlockAction(true);
-        animator.setStateAnim(ANIM_BLOCK);
+        animator.performAttack(ANIM_BLOCK);
         addEvent(()-> {
             this.setBlockAction(false);
             this.blockCooldown = 80;

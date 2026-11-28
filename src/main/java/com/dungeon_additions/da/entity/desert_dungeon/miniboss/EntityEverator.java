@@ -621,7 +621,7 @@ public class EntityEverator extends EntityDesertBase implements IAttack, IScreen
     @Override
     public void updateAnimations() {
         if(this.isInactiveMode() && !this.isAwake()) {
-            animator.setStateAnim(ANIM_INACTIVE, true);
+            animator.setCustomUpperIdle(ANIM_INACTIVE);
         }
         if(!this.isInactiveMode() && !this.isAwake()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;

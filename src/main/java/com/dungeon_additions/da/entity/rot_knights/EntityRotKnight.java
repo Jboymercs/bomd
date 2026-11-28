@@ -2,6 +2,7 @@ package com.dungeon_additions.da.entity.rot_knights;
 
 import com.dungeon_additions.da.Main;
 import com.dungeon_additions.da.animation.AzLib.DaEntityAnimDispatcher;
+import com.dungeon_additions.da.animation.AzLib.animator_dispatchers.ADRotKnight;
 import com.dungeon_additions.da.config.MobConfig;
 import com.dungeon_additions.da.entity.ai.EntityAIAttackRotKnight;
 import com.dungeon_additions.da.entity.ai.IAttack;
@@ -67,7 +68,7 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
     private static final DataParameter<Boolean> IDLE_MODE = EntityDataManager.createKey(EntityRotKnight.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> DISABLED_SHIELD = EntityDataManager.createKey(EntityRotKnight.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Integer> SKIN_TYPE = EntityDataManager.<Integer>createKey(EntityRotKnight.class, DataSerializers.VARINT);
-    private boolean isDisabledShield() {return this.dataManager.get(DISABLED_SHIELD);}
+    public boolean isDisabledShield() {return this.dataManager.get(DISABLED_SHIELD);}
     public boolean isShielded() {return this.dataManager.get(SHIELDED);}
     public boolean isIdleMode() {return this.dataManager.get(IDLE_MODE);}
     private void setDisabledShield(boolean value) {this.dataManager.set(DISABLED_SHIELD, Boolean.valueOf(value));}
@@ -82,7 +83,7 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
         return this.dataManager.get(SKIN_TYPE).intValue();
     }
 
-    private final DaEntityAnimDispatcher animator = new DaEntityAnimDispatcher(this, true);
+    private final DaEntityAnimDispatcher animator = new DaEntityAnimDispatcher(this, false);
     private final MoveAnalysis moveAnalysis;
     @Override
     public void writeEntityToNBT(NBTTagCompound nbt) {
@@ -181,7 +182,7 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
     @Override
     public void onUpdate() {
         super.onUpdate();
-        this.moveAnalysis.update();
+            this.moveAnalysis.update();
         if(this.isIdleMode() && !hasEndedState && !world.isRemote) {
             this.rotationYaw = randomTurn;
             this.rotationYawHead = randomTurn;
@@ -257,7 +258,7 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
     @Override
     public void initEntityAI() {
         super.initEntityAI();
-        this.tasks.addTask(4, new EntityAIAttackRotKnight<>(this, 1.1, 20, 9, 0F));
+        this.tasks.addTask(4, new EntityAIAttackRotKnight<>(this, 1.1, 20, 9, 0.3F));
         this.tasks.addTask(6, new EntityAIWanderAvoidWater(this, 1.0D));
         this.tasks.addTask(7, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<EntityPlayer>(this, EntityPlayer.class, 1, true, false, null));
@@ -300,7 +301,7 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
                 prevAttack.accept(target);
             }
         }
-        return prevAttack == shieldDash ? 60 : 30;
+        return prevAttack == shieldDash ? 80 : rand.nextBoolean() ? 30 : 30 + ModRand.range(1, 70);
     }
 
     private final Consumer<EntityLivingBase> heavy_swing = (target) -> {
@@ -577,18 +578,17 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
 
     @Override
     public void updateAnimations() {
+        super.updateAnimations();
         if(this.isIdleMode()) {
-            animator.setStateAnim(ANIM_SELECTION_STRING, true);
+            animator.setCustomUpperIdle(ANIM_SELECTION_STRING);
         }
-
         //Due to this mob having a shield we have to create our own states for walking and idle
         if(!this.isIdleMode() && !this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             if(isMovingOnGround) {
 
-                    animator.setCustomLowerWalk(ANIM_WALK_LOWER);
-
                 if(!this.isFightMode()) {
+                    //these animatiosn just hold the state of the shield itself
                     if(this.isShielded() && !this.isDisabledShield()) {
                         animator.setCustomUpperWalk(ANIM_WALK_UPPER_SHIELD);
                     } else {
@@ -596,12 +596,12 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
                     }
                 }
             } else if (!this.isFightMode()){
-
                 if(this.isShielded() && !this.isDisabledShield()) {
                     animator.setCustomUpperIdle(ANIM_IDLE_SHIELD);
                 } else {
                     animator.setCustomUpperIdle(ANIM_IDLE);
                 }
+                animator.setCustomLowerIdle("idle_lower");
             }
         }
     }
@@ -671,7 +671,9 @@ public class EntityRotKnight extends EntityRotBase implements IAttack {
     @Override
     protected void playStepSound(BlockPos pos, Block blockIn)
     {
-        this.playSound(SoundsHandler.ROT_KNIGHT_WALK, 0.4F, 0.4f + ModRand.getFloat(0.3F));
+        if(!this.isFullBodyUsage()) {
+            this.playSound(SoundsHandler.ROT_KNIGHT_WALK, 0.8F, 1f + ModRand.getFloat(0.3F));
+        }
     }
 
     @Override

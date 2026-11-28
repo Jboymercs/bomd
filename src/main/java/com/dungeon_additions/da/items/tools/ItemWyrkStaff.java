@@ -7,6 +7,7 @@ import com.dungeon_additions.da.items.ItemBase;
 import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.damage.ModDamageSource;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import mod.azure.azurelib.hitbox.*;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -30,6 +31,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
+import java.util.Optional;
 
 public class ItemWyrkStaff extends ItemBase {
 
@@ -88,6 +90,9 @@ public class ItemWyrkStaff extends ItemBase {
                 }
 
                 if (closestEntity != null) {
+                    if(closestEntity instanceof AzHitboxHolder) {
+                        lazerEnd = dealAzureLibHitboxDamageLaser(player, closestEntity, player.getPositionEyes(1), lazerEnd, (float) 4 + damage_buffer + ModUtils.addMageSetBonus(player, 0));
+                    }
                     if (closestEntity instanceof IEntityMultiPart) {
                         if(closestEntity.getParts() != null) {
                             MultiPartEntityPart closestPart = null;
@@ -104,7 +109,7 @@ public class ItemWyrkStaff extends ItemBase {
                                 ((IEntityMultiPart) closestEntity).attackEntityFromPart(closestPart, ModUtils.causeStaffDamage(player).setDamageBypassesArmor(), (float) 4 + damage_buffer + ModUtils.addMageSetBonus(player, 0));
                             }
                         }
-                    } else {
+                    } else if(!(closestEntity instanceof AzHitboxHolder)) {
                         lazerEnd = closestEntity.getEntityBoundingBox().calculateIntercept(player.getPositionEyes(1), lazerEnd).hitVec;
                         closestEntity.attackEntityFrom(ModUtils.causeStaffDamage(player).setDamageBypassesArmor(), (float) 4 + damage_buffer + ModUtils.addMageSetBonus(player, 0));
                     }
@@ -120,6 +125,23 @@ public class ItemWyrkStaff extends ItemBase {
                 world.playSound((EntityPlayer) null, player.posX, player.posY, player.posZ, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.NEUTRAL, 1.0f, 0.8f / (world.rand.nextFloat() * 0.4F + 0.2f));
             }
         }
+    }
+
+    private Vec3d dealAzureLibHitboxDamageLaser(EntityPlayer player, Entity closestEntity, Vec3d start, Vec3d end, float damage) {
+        if(!closestEntity.world.isRemote && closestEntity instanceof AzHitboxHolder) {
+            Optional<AzHitboxHit> hit = AzHitboxes.raycast(closestEntity, start,end, AzHitbox::blocksProjectiles);
+            if(!hit.isPresent()) {
+                return end;
+            }
+            if(AzHitboxes.getActiveHitboxes(closestEntity, AzHitbox::blocksProjectiles).isEmpty()) {
+                return end;
+            }
+            Vec3d location = hit.get().location();
+            AzHitboxDamageTracker.recordProjectileHit(player, hit.get());
+            closestEntity.attackEntityFrom(ModUtils.causeStaffDamage(player).setDamageBypassesArmor(), damage);
+            return location;
+        }
+        return end;
     }
 
     @Override

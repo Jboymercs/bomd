@@ -7,8 +7,8 @@
 				"texture_width": 128,
 				"texture_height": 128,
 				"visible_bounds_width": 6,
-				"visible_bounds_height": 4.5,
-				"visible_bounds_offset": [0, 1.75, 0]
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
 			},
 			"bones": [
 				{
@@ -97,7 +97,7 @@
 					"parent": "Sword",
 					"pivot": [-7, 29, -8],
 					"cubes": [
-						{"origin": [-7, 27, -9], "size": [0, 14, 20], "pivot": [-7.5, 29, -8], "rotation": [45, 0, 0], "uv": [97, 12]}
+						{"origin": [-7, 27, -9], "size": [0, 14, 20], "pivot": [-7.5, 29, -8], "rotation": [45, 0, 0], "uv": [88, 11]}
 					]
 				},
 				{
@@ -110,8 +110,13 @@
 					]
 				},
 				{
-					"name": "LegR",
+					"name": "LegGroup",
 					"parent": "LowerTorso",
+					"pivot": [0, 14, 0]
+				},
+				{
+					"name": "LegR",
+					"parent": "LegGroup",
 					"pivot": [-2, 14, 0],
 					"cubes": [
 						{"origin": [-4, 0, -2], "size": [4, 14, 4], "inflate": -0.1, "uv": [0, 33], "mirror": true},
@@ -120,7 +125,7 @@
 				},
 				{
 					"name": "LegL",
-					"parent": "LowerTorso",
+					"parent": "LegGroup",
 					"pivot": [2, 14, 0],
 					"cubes": [
 						{"origin": [0, 0, -2], "size": [4, 14, 4], "inflate": -0.1, "uv": [0, 33]},

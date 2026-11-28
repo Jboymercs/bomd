@@ -26,7 +26,7 @@ public class RenderScutterBeetle extends AzEntityRenderer<EntityScutterBeetle> {
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("scutter_beetle", false, true, "HeadJoint"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.3F)
+                        .setShadowRadius(1F)
                         .build()
                 , renderManager);
     }

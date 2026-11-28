@@ -1134,7 +1134,7 @@ public class EntityNightLich extends EntityAbstractNightLich implements IAttack,
             animator.setCustomUpperIdle(ANIM_MODEL_IDLE);
         }
         animator.setCustomLowerIdle(ANIM_FLY_IDLE);
-        animator.setCustomUpperWalk(ANIM_BOOK_IDLE);
+        animator.setStateAnimTwo(ANIM_BOOK_IDLE, true);
     }
 
     @Override

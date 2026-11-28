@@ -4,6 +4,9 @@ import com.dungeon_additions.da.animation.AzLib.DaEntityAnimDispatcher;
 import com.dungeon_additions.da.config.MobConfig;
 import com.dungeon_additions.da.entity.ai.EntityAIChevalierAttack;
 import com.dungeon_additions.da.entity.ai.IAttack;
+import com.dungeon_additions.da.entity.ai.base.DAEntityIdle;
+import com.dungeon_additions.da.entity.ai.base.DAEntityWander;
+import com.dungeon_additions.da.entity.ai.dark_dungeon.EntityBrineCreepAttackAI;
 import com.dungeon_additions.da.entity.rot_knights.actions.ActionChevCloud;
 import com.dungeon_additions.da.entity.rot_knights.actions.ActionChevStomp;
 import com.dungeon_additions.da.util.ModRand;
@@ -82,9 +85,9 @@ public class EntityChevalier extends EntityRotBase implements IAttack {
     private void setParry(boolean value) {this.dataManager.set(PARRY, Boolean.valueOf(value));}
     private boolean isSwirl() {return this.dataManager.get(SWIRL);}
     private void setSwirl(boolean value) {this.dataManager.set(SWIRL, Boolean.valueOf(value));}
-    private boolean isFocusLoop() {return this.dataManager.get(HYPER_FOCUS_LOOP);}
+    public boolean isFocusLoop() {return this.dataManager.get(HYPER_FOCUS_LOOP);}
     private void setFocusLoop(boolean value) {this.dataManager.set(HYPER_FOCUS_LOOP, Boolean.valueOf(value));}
-    private boolean isIdlePos() {return this.dataManager.get(IDLE_POS);}
+    public boolean isIdlePos() {return this.dataManager.get(IDLE_POS);}
     private void setIdlePos(boolean value) {this.dataManager.set(IDLE_POS, Boolean.valueOf(value));}
     private boolean isDungeonSpawn() {return this.dataManager.get(DUNGEON_SPAWN);}
     public void setDungeonSpawn(boolean value) {this.dataManager.set(DUNGEON_SPAWN, Boolean.valueOf(value));}
@@ -234,7 +237,7 @@ public class EntityChevalier extends EntityRotBase implements IAttack {
 
     private void endIdleState() {
         this.setIdlePos(false);
-        animator.setStateAnim(ANIM_END_IDLE_POS);
+        animator.performAttack(ANIM_END_IDLE_POS);
         this.setFightMode(true);
         this.setFullBodyUsage(true);
         this.lockLook = true;
@@ -618,7 +621,7 @@ public class EntityChevalier extends EntityRotBase implements IAttack {
     @Override
     public void updateAnimations() {
         if(this.isIdlePos()) {
-            animator.setStateAnim(ANIM_IDLE_POS, true);
+            animator.performAttack(ANIM_IDLE_POS, true);
         }
         if(this.isFocusLoop()) {
             animator.performAttack(ANIM_FOCUS_LOOP, true);
@@ -630,12 +633,15 @@ public class EntityChevalier extends EntityRotBase implements IAttack {
         if(!this.isFullBodyUsage() && !this.isIdlePos()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             if(isMovingOnGround) {
-                if(!this.isFightMode()) {
+                if(!this.isFightMode() && !this.isFocusLoop()) {
                     animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                 }
-                animator.setCustomLowerWalk(ANIM_WALK_LOWER);
-            } else if(!this.isFightMode()) {
-                animator.setCustomUpperIdle(ANIM_IDLE);
+              //  animator.setCustomLowerWalk(ANIM_WALK_LOWER);
+            } else {
+                if(!this.isFightMode() && !this.isFocusLoop()) {
+                    animator.setCustomUpperIdle(ANIM_IDLE);
+                }
+               // animator.setCustomLowerIdle("idle_lower");
             }
         }
     }
@@ -648,7 +654,9 @@ public class EntityChevalier extends EntityRotBase implements IAttack {
     @Override
     protected void playStepSound(BlockPos pos, Block blockIn)
     {
-        this.playSound(SoundsHandler.ROT_KNIGHT_WALK, 0.2F, 0.6f + ModRand.getFloat(0.3F));
+        if(!this.isFullBodyUsage()) {
+            this.playSound(SoundsHandler.ROT_KNIGHT_WALK, 0.8F, 0.5f + ModRand.getFloat(0.3F));
+        }
     }
 
     @Override
@@ -701,7 +709,7 @@ public class EntityChevalier extends EntityRotBase implements IAttack {
 
     private void doBlockAction(Vec3d targetPos) {
         this.setParry(true);
-        animator.performCombo(ANIM_PARRY);
+        animator.performAttack(ANIM_PARRY);
         this.setFightMode(true);
         this.setImmovable(true);
         this.blockTimer = 100;

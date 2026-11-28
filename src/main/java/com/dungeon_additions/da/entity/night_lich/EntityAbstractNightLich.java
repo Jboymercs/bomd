@@ -28,12 +28,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.AzHitboxSet;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class EntityAbstractNightLich extends EntityAbstractBase implements IPitch {
+public abstract class EntityAbstractNightLich extends EntityAbstractBase implements IPitch,AzHitboxHolder {
 
     private static final DataParameter<Boolean> GREEN_ATTACK = EntityDataManager.createKey(EntityAbstractNightLich.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> RED_ATTACK = EntityDataManager.createKey(EntityAbstractNightLich.class, DataSerializers.BOOLEAN);
@@ -41,6 +43,7 @@ public class EntityAbstractNightLich extends EntityAbstractBase implements IPitc
     private static final DataParameter<Boolean> RAGE_MODE = EntityDataManager.createKey(EntityAbstractNightLich.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> MELEE_COMBO = EntityDataManager.createKey(EntityAbstractNightLich.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> SHAKING = EntityDataManager.createKey(EntityAbstractNightLich.class, DataSerializers.BOOLEAN);
+
 
     private static final DataParameter<Boolean> HAD_PREVIOUS_TARGET = EntityDataManager.createKey(EntityAbstractNightLich.class, DataSerializers.BOOLEAN);
     public List<WeakReference<Entity>> current_mobs = Lists.newArrayList();
@@ -78,6 +81,17 @@ public class EntityAbstractNightLich extends EntityAbstractBase implements IPitc
         super(worldIn);
         this.iAmBossMob = true;
     }
+
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("Torso")
+            .add("RibCage")
+            .add("GhostLegs", h -> h.offset(0, 2, 0).inflate(1.5F))
+            .add("LArm")
+            .add("RArm")
+            .add("RElbowJ", h -> h.inflate(1))
+            .add("HeadJ", h -> h.inflate(0.5F))
+            .keepEntityBox(false)
+            .build();
 
 
     @Override
@@ -284,5 +298,10 @@ public class EntityAbstractNightLich extends EntityAbstractBase implements IPitc
     @Override
     public float getPitch() {
         return this.dataManager == null ? 0 : this.dataManager.get(LOOK);
+    }
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
     }
 }

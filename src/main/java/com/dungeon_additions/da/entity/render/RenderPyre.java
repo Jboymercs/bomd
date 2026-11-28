@@ -18,11 +18,13 @@ public class RenderPyre extends AzEntityRenderer<EntityPyre> {
     private static final ResourceLocation MODEL_RESLOC = new ResourceLocation(ModReference.MOD_ID, "geo/entity/pyre/geo.pyre.json");
     public RenderPyre(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityPyre>builder($ -> MODEL_RESLOC,entity ->
-                                entity.isFightMode() && !entity.isCracked ? TEXTURE_LIT :
-                                        entity.isCracked ? TEXTURE_CRACKED : TEXTURE)
+                                entity.isFightMode() && !entity.isCracked() ? TEXTURE_LIT :
+                                        entity.isCracked() ? TEXTURE_CRACKED : TEXTURE)
                         .setRenderType(RenderType.entityTranslucent(TEXTURE))
                 .setRenderType(RenderType.entityTranslucent(TEXTURE_LIT))
                 .setRenderType(RenderType.entityTranslucent(TEXTURE_CRACKED))
+                .setRenderType(entity -> entity.isFightMode() && !entity.isCracked() ? RenderType.entityTranslucent(TEXTURE_LIT) :
+                        entity.isCracked() ? RenderType.entityTranslucent(TEXTURE_CRACKED) : RenderType.entityTranslucent(TEXTURE))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
                         .setRenderEntry(contextPipeline -> {
 

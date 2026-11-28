@@ -480,7 +480,7 @@ public class EntityFriendlyCursedRevenant extends EntityGaelonBase implements IA
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             animator.handleIdleStates(isMovingOnGround);
         } else if (this.isOrbMode()) {
-            animator.setStateAnim(ANIM_ORB_IDLE, true);
+            animator.setCustomLowerIdle(ANIM_ORB_IDLE);
         }
     }
 

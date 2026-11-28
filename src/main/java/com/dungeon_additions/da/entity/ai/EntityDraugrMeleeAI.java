@@ -79,7 +79,7 @@ public class EntityDraugrMeleeAI  <T extends EntityDraugr & IAttack> extends Ent
 
     public void move(EntityLivingBase target, double distSq, boolean canSee) {
         if(!this.entity.lockLook) {
-            if (distSq <= 4 && canSee) {
+            if (distSq <= 4 && canSee || this.entity.isHasShield() && !this.entity.isDisabledShield() && canSee && distSq < 20) {
                 this.entity.getNavigator().clearPath();
                 ++this.strafingTime;
             } else {

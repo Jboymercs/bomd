@@ -10,15 +10,34 @@ import com.dungeon_additions.da.util.handlers.SoundsHandler;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.datasync.DataParameter;
+import net.minecraft.network.datasync.DataSerializers;
+import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.AzHitboxSet;
 
 import java.util.function.Consumer;
 
-public class EntityApathyrGhost extends EntityGaelonBase {
+public class EntityApathyrGhost extends EntityGaelonBase implements AzHitboxHolder {
 
     private final DaEntityAnimDispatcher animator = new DaEntityAnimDispatcher(this, false);
+
+    private static final DataParameter<Boolean> JAB = EntityDataManager.createKey(EntityApathyrGhost.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> SWING = EntityDataManager.createKey(EntityApathyrGhost.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> SWING_CONNECT = EntityDataManager.createKey(EntityApathyrGhost.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> CIRCLE_ATTACK = EntityDataManager.createKey(EntityApathyrGhost.class, DataSerializers.BOOLEAN);
+
+    private void setJab(boolean value) {this.dataManager.set(JAB, Boolean.valueOf(value));}
+    private boolean isJab() {return this.dataManager.get(JAB);}
+    private void setSwing(boolean value) {this.dataManager.set(SWING, Boolean.valueOf(value));}
+    private boolean isSwing() {return this.dataManager.get(SWING);}
+    private void setSwingConnect(boolean value) {this.dataManager.set(SWING_CONNECT, Boolean.valueOf(value));}
+    private boolean isSwingConnect() {return this.dataManager.get(SWING_CONNECT);}
+    private void setCircleAttack(boolean value) {this.dataManager.set(CIRCLE_ATTACK, Boolean.valueOf(value));}
+    private boolean isCircleAttack() {return this.dataManager.get(CIRCLE_ATTACK);}
 
     private final String ANIM_SWING = "swing";
     private final String ANIM_SWING_CONNECT = "swing_connect";
@@ -87,7 +106,7 @@ public class EntityApathyrGhost extends EntityGaelonBase {
     private final Consumer<EntityLivingBase> circle_swing_attack = (target) -> {
         this.setFightMode(true);
         this.setImmovable(true);
-        animator.setStateAnim(ANIM_CIRCLE_ATTACK);
+        this.setCircleAttack(true);
 
         addEvent(()-> {
             this.lockLook = true;
@@ -100,22 +119,12 @@ public class EntityApathyrGhost extends EntityGaelonBase {
             }, 4);
         }, 21);
 
-
-        addEvent(() -> {
-            Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1.5, 1.2, 0)));
-            DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).build();
-            float damage =(float) (damageIn);
-            ModUtils.handleAreaImpact(2f, (e) -> damage, this, offset, source, 0.9f, 0, false, 0.5F);
+        addEvent(()-> {
+            this.attackEntityWithHitBox("AxeGroup", 10, 3F, ModDamageSource.MOB, false, damageIn, 0.9F, 0.5F);
             this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-        }, 30);
+        }, 29);
 
-        addEvent(() -> {
-            Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(0, 1.2, 0)));
-            DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).build();
-            float damage =(float) (damageIn);
-            ModUtils.handleAreaImpact(4f, (e) -> damage, this, offset, source, 0.9f, 0, false, 0.5F);
-            this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-        }, 35);
+        addEvent(() -> this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f)), 35);
 
         addEvent(()-> {
             this.setImmovable(true);
@@ -128,6 +137,7 @@ public class EntityApathyrGhost extends EntityGaelonBase {
         addEvent(() -> {
             this.setImmovable(false);
             this.setFightMode(false);
+            this.setCircleAttack(false);
             this.setFullBodyUsage(false);
             this.setDead();
         }, 75);
@@ -139,7 +149,7 @@ public class EntityApathyrGhost extends EntityGaelonBase {
         boolean randI = rand.nextBoolean();
 
         if(randI) {
-            animator.setStateAnim(ANIM_SWING_CONNECT);
+            this.setSwingConnect(true);
             addEvent(()-> {
                 this.lockLook = true;
                 Vec3d posSet = target.getPositionVector().subtract(this.getPositionVector()).normalize();
@@ -152,12 +162,9 @@ public class EntityApathyrGhost extends EntityGaelonBase {
             }, 14);
 
             addEvent(()-> {
-                Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1, 1.2, 0)));
-                DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).build();
-                float damage =(float) (damageIn);
-                ModUtils.handleAreaImpact(2.5f, (e) -> damage, this, offset, source, 0.6f, 0, false, 0.5F);
+                this.attackEntityWithHitBox("AxeGroup", 6, 3F, ModDamageSource.MOB, false, damageIn, 0.6F, 0.5F);
                 this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-            }, 23);
+            }, 20);
 
             addEvent(()-> {
                 this.setImmovable(true);
@@ -176,12 +183,9 @@ public class EntityApathyrGhost extends EntityGaelonBase {
             }, 45);
 
             addEvent(()-> {
-                Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1, 1.2, 0)));
-                DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).build();
-                float damage =(float) (damageIn);
-                ModUtils.handleAreaImpact(2.5f, (e) -> damage, this, offset, source, 0.6f, 0, false, 0.5F);
+                this.attackEntityWithHitBox("AxeGroup", 8, 3F, ModDamageSource.MOB, false, damageIn, 0.6F, 0.5F);
                 this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-            }, 54);
+            }, 50);
 
             addEvent(()-> {
                 this.setImmovable(true);
@@ -194,10 +198,11 @@ public class EntityApathyrGhost extends EntityGaelonBase {
             addEvent(()-> {
                 this.setImmovable(false);
                 this.setFightMode(false);
+                this.setSwingConnect(false);
                 this.setDead();
             }, 85);
         } else {
-            animator.setStateAnim(ANIM_SWING);
+            this.setSwing(true);
             addEvent(()-> {
                 this.lockLook = true;
                 Vec3d posSet = target.getPositionVector().subtract(this.getPositionVector()).normalize();
@@ -210,12 +215,10 @@ public class EntityApathyrGhost extends EntityGaelonBase {
             }, 14);
 
             addEvent(()-> {
-                Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1, 1.2, 0)));
-                DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).build();
-                float damage =(float) (damageIn);
-                ModUtils.handleAreaImpact(2.5f, (e) -> damage, this, offset, source, 0.6f, 0, false, 0.5F);
+                this.attackEntityWithHitBox("AxeGroup", 6, 3F, ModDamageSource.MOB, false, damageIn, 0.6F, 0.5F);
                 this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-            }, 23);
+            }, 20);
+
 
             addEvent(()-> {
                 this.setImmovable(true);
@@ -225,6 +228,7 @@ public class EntityApathyrGhost extends EntityGaelonBase {
             addEvent(()-> {
                 this.setImmovable(false);
                 this.setFightMode(false);
+                this.setSwing(false);
                 this.setDead();
             }, 50);
         }
@@ -234,7 +238,7 @@ public class EntityApathyrGhost extends EntityGaelonBase {
     private final Consumer<EntityLivingBase> jab_attack = (target) -> {
         this.setFightMode(true);
         this.setImmovable(true);
-        animator.setStateAnim(ANIM_JAB);
+        this.setJab(true);
 
         addEvent(()-> {
             Vec3d posSet = target.getPositionVector().subtract(this.getPositionVector()).normalize();
@@ -248,16 +252,14 @@ public class EntityApathyrGhost extends EntityGaelonBase {
         }, 19);
 
         addEvent(()-> {
-            Vec3d offset = this.getPositionVector().add(ModUtils.getRelativeOffset(this, new Vec3d(1.5, 1.2, 0)));
-            DamageSource source = ModDamageSource.builder().type(ModDamageSource.MOB).directEntity(this).disablesShields().build();
-            float damage =(float) (damageIn);
-            ModUtils.handleAreaImpact(2f, (e) -> damage, this, offset, source, 0.4f, 0, false, 0.7F);
+            this.attackEntityWithHitBox("AxeGroup", 8, 3F, ModDamageSource.MOB, true, damageIn, 0.4F, 0.7F);
             this.playSound(SoundsHandler.APATHYR_SWING, 0.8f, 0.7f / (rand.nextFloat() * 0.4f + 0.2f));
-        }, 30);
+        }, 25);
 
         addEvent(()-> this.setImmovable(true), 35);
 
         addEvent(()-> {
+            this.setJab(false);
             this.lockLook = false;
             this.setImmovable(false);
             this.setFightMode(false);
@@ -267,16 +269,28 @@ public class EntityApathyrGhost extends EntityGaelonBase {
 
     @Override
     public void writeEntityToNBT(NBTTagCompound nbt) {
+        nbt.setBoolean("Jab", this.isJab());
+        nbt.setBoolean("Swing", this.isSwing());
+        nbt.setBoolean("Swing_Connect", this.isSwingConnect());
+        nbt.setBoolean("Circle", this.isCircleAttack());
         super.writeEntityToNBT(nbt);
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound nbt) {
+        this.setJab(nbt.getBoolean("Jab"));
+        this.setSwing(nbt.getBoolean("Swing"));
+        this.setSwingConnect(nbt.getBoolean("Swing_Connect"));
+        this.setCircleAttack(nbt.getBoolean("Circle"));
         super.readEntityFromNBT(nbt);
     }
 
     @Override
     public void entityInit() {
+        this.dataManager.register(JAB, Boolean.valueOf(false));
+        this.dataManager.register(SWING, Boolean.valueOf(false));
+        this.dataManager.register(SWING_CONNECT, Boolean.valueOf(false));
+        this.dataManager.register(CIRCLE_ATTACK, Boolean.valueOf(false));
         super.entityInit();
     }
 
@@ -289,6 +303,26 @@ public class EntityApathyrGhost extends EntityGaelonBase {
 
   @Override
   public void updateAnimations() {
-
+        if(this.isSwing()) {
+            animator.setStateAnim(ANIM_SWING);
+        }
+        if(this.isSwingConnect()) {
+            animator.setStateAnim(ANIM_SWING_CONNECT);
+        }
+        if(this.isJab()) {
+            animator.setStateAnim(ANIM_JAB);
+        }
+        if(this.isCircleAttack()) {
+            animator.setStateAnim(ANIM_CIRCLE_ATTACK);
+        }
   }
+
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("AxeGroup", h -> h.anchor().offset(0, 0, -3).inflate(6.5F))
+            .build();
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
+    }
 }

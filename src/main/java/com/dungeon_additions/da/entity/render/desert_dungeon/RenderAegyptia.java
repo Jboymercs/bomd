@@ -27,9 +27,9 @@ public class RenderAegyptia extends AzEntityRenderer<EntityAegyptia> {
     public RenderAegyptia(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityAegyptia>builder($ -> MODEL_RESLOC, entity -> entity.getSkin() == 3 ? TEXTURE_3 :
                                 entity.getSkin() == 2 ? TEXTURE_2 : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_2))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_3))
+                .setRenderType(entity -> entity.getSkin() == 3 ? RenderType.entityTranslucent(TEXTURE_3) : entity.getSkin() == 2 ?
+                        RenderType.entityTranslucent(TEXTURE_2) : RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                         .addRenderLayer(new AzBlockAndItemLayer<UUID, EntityAegyptia>() {
                             @Override
                             public ItemStack itemStackForBone(AzBone bone, EntityAegyptia animatable) {
@@ -73,7 +73,7 @@ public class RenderAegyptia extends AzEntityRenderer<EntityAegyptia> {
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("aegyptia", false, true, "HeadJoint"))
 
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.25F)
+                        .setShadowRadius(0.5F)
                         .build()
                 , renderManager);
     }

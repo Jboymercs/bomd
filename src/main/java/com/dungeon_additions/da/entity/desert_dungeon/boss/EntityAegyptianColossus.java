@@ -135,7 +135,6 @@ public class EntityAegyptianColossus extends EntitySharedDesertBoss implements I
 
     private void startBossSetup() {
         this.setSummon(true);
-        animator.setStateAnim(ANIM_SUMMON);
         this.setFullBodyUsage(true);
         this.setImmovable(true);
         this.lockLook = true;
@@ -631,6 +630,9 @@ public class EntityAegyptianColossus extends EntitySharedDesertBoss implements I
     public void updateAnimations() {
         if(this.isShielded()) {
             animator.setStateAnim(ANIM_SHIELDED, true);
+        }
+        if(this.isSummon()) {
+            animator.performAttack(ANIM_SUMMON);
         }
         if(!this.isSummon() && !this.isShielded() && !this.isPhaseTransition()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;

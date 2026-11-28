@@ -343,6 +343,6 @@ public class EntityBlueWave extends EntityEndBase {
 
     @Override
     public void updateAnimations() {
-        animator.setStateAnim(ANIM_SHOOT);
+        animator.setStateAnimHOLF(ANIM_SHOOT);
     }
 }

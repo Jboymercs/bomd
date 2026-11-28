@@ -122,7 +122,7 @@ public class EntityGreatWyrk extends EntityAbstractGreatWyrk implements IAttack,
         this.playSound(SoundsHandler.BIG_WYRK_SUMMON, 1.5f, 0.8f / (rand.nextFloat() * 0.4F + 0.4f));
         this.setFightMode(true);
         this.setFullBodyUsage(true);
-        animator.setStateAnim(ANIM_SUMMON_BOSS);
+        this.setSummonBoss(true);
         this.setImmovable(true);
         this.lockLook = true;
         this.shakeTime = 80;
@@ -131,6 +131,7 @@ public class EntityGreatWyrk extends EntityAbstractGreatWyrk implements IAttack,
         addEvent(()-> this.setShaking(false), 80);
 
         addEvent(()-> {
+            this.setSummonBoss(false);
             this.setFightMode(false);
             this.setFullBodyUsage(false);
             this.setImmovable(false);
@@ -555,13 +556,21 @@ public class EntityGreatWyrk extends EntityAbstractGreatWyrk implements IAttack,
       addEvent(()-> {
         this.setFightMode(false);
         this.setImmovable(false);
-      },90 );
+      },90);
     };
 
     public void updateAnimations() {
-        if(!this.isFightMode()) {
+        if(this.isSummonBoss()) {
+            animator.performAttack(ANIM_SUMMON_BOSS);
+        }
+        if(!this.isFightMode() && !this.isSummonBoss()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
-            animator.handleIdleStates(isMovingOnGround);
+            //animator.handleIdleStates(isMovingOnGround);
+            if(isMovingOnGround) {
+                animator.setCustomUpperWalk("walk");
+            } else {
+                animator.setCustomUpperIdle("idle");
+            }
         }
     }
 

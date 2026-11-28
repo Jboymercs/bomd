@@ -27,7 +27,7 @@ public class RenderIceSpike extends AzEntityRenderer<EntityIcicleSpike> {
 
                         .setAnimatorProvider(() -> new DaEntityAnimator<>("ice_spike", true, false))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.4F)
+                        .setShadowRadius(0F)
                         .build()
                 , renderManager);
     }

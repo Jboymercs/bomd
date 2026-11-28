@@ -1,6 +1,6 @@
 package com.dungeon_additions.da.entity.render.frost_dungeon;
 
-import com.dungeon_additions.da.animation.AzLib.DaEntityAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.AnimatorDraugr;
 import com.dungeon_additions.da.entity.frost_dungeon.draugr.EntityDraugr;
 import com.dungeon_additions.da.util.ModReference;
 import mod.azure.azurelib.render.entity.AzEntityRenderer;
@@ -23,20 +23,19 @@ public class RenderDraugr extends AzEntityRenderer<EntityDraugr> {
     public RenderDraugr(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityDraugr>builder($ -> MODEL_RESLOC, entity -> entity.getSkin() == 4 ? TEXTURE_FOUR :
                                 entity.getSkin() == 3 ? TEXTURE_THREE : entity.getSkin() == 2 ? TEXTURE_TWO : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_TWO))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_THREE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_FOUR))
+                        .setRenderType(entity -> entity.getSkin() == 4 ? RenderType.entityTranslucent(TEXTURE_FOUR) :
+                                entity.getSkin() == 3 ? RenderType.entityTranslucent(TEXTURE_THREE) : entity.getSkin() == 2 ? RenderType.entityTranslucent(TEXTURE_TWO)
+                                        : RenderType.entityTranslucent(TEXTURE))
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();
                             return contextPipeline;
                         })
 
-                        .setAnimatorProvider(() -> new DaEntityAnimator<>("draugr", false, true, "HeadJ"))
+                        .setAnimatorProvider(() -> new AnimatorDraugr("draugr"))
 
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.25F)
+                        .setShadowRadius(0.45F)
                         .build()
                 , renderManager);
     }

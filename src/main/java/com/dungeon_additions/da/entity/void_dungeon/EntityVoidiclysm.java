@@ -219,7 +219,6 @@ public class EntityVoidiclysm extends EntityEndBase implements IPitch, IScreenSh
 
     private void onSummonBoss() {
         this.setSummon(true);
-        animator.setStateAnim(ANIM_SUMMON);
         this.setFullBodyUsage(true);
         this.clearCurrentVelocity = true;
         this.setImmovable(true);
@@ -1018,12 +1017,16 @@ public class EntityVoidiclysm extends EntityEndBase implements IPitch, IScreenSh
 
     @Override
     public void updateAnimations() {
-        if(!this.isFullBodyUsage()) {
-            animator.setCustomLowerIdle(ANIM_FLAPS_IDLE);
-        }
+        if(this.isSummon()) {
+            animator.performAttack(ANIM_SUMMON);
+        } else {
+            if (!this.isFullBodyUsage()) {
+                animator.setCustomLowerIdle(ANIM_FLAPS_IDLE);
+            }
 
-        if(!this.isFightMode() && !this.isParry() && !this.isDeflect() && !this.isSummon()) {
-            animator.setCustomUpperIdle(ANIM_MODEL_IDLE);
+            if (!this.isFightMode() && !this.isParry() && !this.isDeflect() && !this.isSummon()) {
+                animator.setCustomUpperIdle(ANIM_MODEL_IDLE);
+            }
         }
     }
 
