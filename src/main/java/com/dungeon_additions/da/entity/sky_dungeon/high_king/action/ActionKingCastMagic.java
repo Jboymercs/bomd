@@ -4,6 +4,8 @@ import com.dungeon_additions.da.entity.sky_dungeon.ProjectileLightRing;
 import com.dungeon_additions.da.entity.sky_dungeon.high_king.EntityHighKingDrake;
 import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import mod.azure.azurelib.hitbox.AzHitboxes;
+import mod.azure.azurelib.hitbox.AzOrientedBox;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.Vec3d;
 
@@ -16,7 +18,8 @@ public class ActionKingCastMagic implements IActionDrake{
 
         actor.addEvent(() -> {
             ProjectileLightRing lightRing = new ProjectileLightRing(actor.world, actor, actor.getAttack(), target);
-            Vec3d setPos = actor.neckPart1.getPositionVector().add(ModUtils.getRelativeOffset(actor, new Vec3d(0, 0, 4)));
+            AzOrientedBox box = AzHitboxes.getWorldBox(actor, "RElbowJoint");
+            Vec3d setPos = new Vec3d(box.centerX(), box.centerY(), box.centerZ() + 4);
             lightRing.setPosition(setPos.x, setPos.y, setPos.z);
             lightRing.setTravelRange(70F);
 
@@ -36,7 +39,8 @@ public class ActionKingCastMagic implements IActionDrake{
 
         actor.addEvent(() -> {
             ProjectileLightRing lightRing = new ProjectileLightRing(actor.world, actor, actor.getAttack(), target);
-            Vec3d setPos = actor.neckPart1.getPositionVector().add(ModUtils.getRelativeOffset(actor, new Vec3d(0, 0, 4)));
+            AzOrientedBox box = AzHitboxes.getWorldBox(actor, "RElbowJoint");
+            Vec3d setPos = new Vec3d(box.centerX(), box.centerY(), box.centerZ() + 4);
             lightRing.setPosition(setPos.x, setPos.y, setPos.z);
             lightRing.setTravelRange(70F);
 
@@ -56,7 +60,8 @@ public class ActionKingCastMagic implements IActionDrake{
 
         actor.addEvent(() -> {
             ProjectileLightRing lightRing = new ProjectileLightRing(actor.world, actor, actor.getAttack(), target);
-            Vec3d setPos = actor.neckPart1.getPositionVector().add(ModUtils.getRelativeOffset(actor, new Vec3d(0, 0, 4)));
+            AzOrientedBox box = AzHitboxes.getWorldBox(actor, "RElbowJoint");
+            Vec3d setPos = new Vec3d(box.centerX(), box.centerY(), box.centerZ() + 4);
             lightRing.setPosition(setPos.x, setPos.y, setPos.z);
             lightRing.setTravelRange(70F);
 

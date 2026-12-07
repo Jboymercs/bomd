@@ -425,7 +425,9 @@ public class EntityDarkAssassin extends EntityDarkBase implements IAttack {
     @Override
     public void updateAnimations() {
         if(this.isHiddenFrom()) {
-            animator.setCustomUpperIdle(ANIM_HIDDEN);
+            animator.setStateAnim(ANIM_HIDDEN, true);
+        } else {
+            animator.setStateAnim("shown", true);
         }
         if(!this.isHiddenFrom() && !this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;

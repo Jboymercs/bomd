@@ -145,7 +145,7 @@ dependencies {
 
     //AzureLib
     // The published jar is reobfuscated, so it has to go through fg.deobf
-    implementation fg.deobf("mod.azure.azurelib:azurelib-forge-1.12.2:1.1.9")
+    implementation fg.deobf("mod.azure.azurelib:azurelib-forge-1.12.2:1.1.11")
 
     //Geckolib
    // implementation (fg.deobf('software.bernie.geckolib:geckolib-forge-1.12.2:3.0.31'))

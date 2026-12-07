@@ -22,10 +22,9 @@ public class RenderDauntless extends AzEntityRenderer<EntityDauntless> {
         super(AzEntityRendererConfig.<EntityDauntless>builder($ -> MODEL_RESLOC, entity ->
                                 entity.getSwordCharge() == 1 ? TEXTURE_1 : entity.getSwordCharge() == 2 ? TEXTURE_2 :
                                         entity.getSwordCharge() >= 3 ? TEXTURE_3 : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_1))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_2))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_3))
+                .setRenderType(entity -> entity.getSwordCharge() == 1 ? RenderType.entityTranslucent(TEXTURE_1) : entity.getSwordCharge() == 2 ? RenderType.entityTranslucent(TEXTURE_2) :
+                        entity.getSwordCharge() >= 3 ? RenderType.entityTranslucent(TEXTURE_3) : RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();

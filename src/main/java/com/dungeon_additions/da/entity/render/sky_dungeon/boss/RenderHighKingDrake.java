@@ -26,7 +26,7 @@ public class RenderHighKingDrake extends AzEntityRenderer<EntityHighKingDrake> {
 
                         .setAnimatorProvider(() -> new HighDrakeAnimator("high_king_drake"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.9F)
+                        .setShadowRadius(2.5F)
                         .build()
                 , renderManager);
     }

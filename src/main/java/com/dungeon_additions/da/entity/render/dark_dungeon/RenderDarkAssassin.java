@@ -18,7 +18,7 @@ public class RenderDarkAssassin extends AzEntityRenderer<EntityDarkAssassin> {
     public RenderDarkAssassin(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityDarkAssassin>builder($ -> MODEL_RESLOC, entity ->
                                 entity.isSummonInk() ? TEXTURE_EYES : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
+                .setRenderType(entity -> entity.isSummonInk() ? RenderType.entityTranslucent(TEXTURE_EYES) : RenderType.entityTranslucent(TEXTURE))
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();

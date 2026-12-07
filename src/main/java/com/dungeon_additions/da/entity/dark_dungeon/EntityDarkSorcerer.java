@@ -490,6 +490,7 @@ public class EntityDarkSorcerer extends EntityDarkBase implements IAttack {
 
     private final Consumer<EntityLivingBase> summon_minion = (target) -> {
         animator.performAttack(ANIM_SUMMON);
+        this.setSummonMinion(true);
         this.setFightMode(true);
 
         addEvent(()-> {
@@ -510,6 +511,7 @@ public class EntityDarkSorcerer extends EntityDarkBase implements IAttack {
         }, 45);
         addEvent(()-> {
             this.setFightMode(false);
+            this.setSummonMinion(false);
         }, 75);
     };
 

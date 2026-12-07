@@ -56,7 +56,7 @@ public class DaEntityAnimator <T extends EntityAbstractBase> extends AzEntityAni
                     AzAnimationController.builder(this, DaReferenceStrings.WALK_UPPER_CTR).build(),
                     AzAnimationController.builder(this, DaReferenceStrings.WALK_LOWER_CTR).build(),
 
-                    AzAnimationController.builder(this, DaReferenceStrings.ATTACK_CTR).setWeight(1).build(),
+                    AzAnimationController.builder(this, DaReferenceStrings.ATTACK_CTR).build(),
                     AzAnimationController.builder(this, DaReferenceStrings.COMBO_CTR).setWeight(1).setTransitionLength(8).build(),
                     AzAnimationController.builder(this, DaReferenceStrings.STATE_CTR_ONE).build(),
                     AzAnimationController.builder(this, DaReferenceStrings.STATE_CTR_TWO).build(),

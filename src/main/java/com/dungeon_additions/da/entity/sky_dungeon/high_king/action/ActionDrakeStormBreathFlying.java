@@ -6,8 +6,14 @@ import com.dungeon_additions.da.entity.sky_dungeon.high_king_projectiles.Project
 import com.dungeon_additions.da.entity.sky_dungeon.high_king_projectiles.ProjectileStormWind;
 import com.dungeon_additions.da.util.ModRand;
 import com.dungeon_additions.da.util.ModUtils;
+import mod.azure.azurelib.hitbox.AzHitbox;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.AzHitboxes;
+import mod.azure.azurelib.hitbox.AzOrientedBox;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.Vec3d;
+
+import java.util.Objects;
 
 public class ActionDrakeStormBreathFlying implements IActionDrake {
 
@@ -18,8 +24,8 @@ public class ActionDrakeStormBreathFlying implements IActionDrake {
         for (int i = 0; i < 35; i += 2.5) {
             actor.addEvent(() -> {
                 ProjectileStormWind wind_breath = new ProjectileStormWind(actor.world, actor, (float) (actor.getAttack() * 0.6));
-                Vec3d setPos = actor.headPart.getPositionVector();
-
+                AzOrientedBox box = AzHitboxes.getWorldBox(actor, "Head");
+                Vec3d setPos = new Vec3d(box.centerX(), box.centerY(), box.centerZ());
                 Vec3d relPos1 = setPos.add(1, -1.3, 2.25);
 
                 wind_breath.setTravelRange(60F);
@@ -45,7 +51,8 @@ public class ActionDrakeStormBreathFlying implements IActionDrake {
         for (int t = 0; t < 35; t += 12) {
             actor.addEvent(() -> {
                 ProjectileStormBreath breath1 = new ProjectileStormBreath(actor.world, actor, actor.getAttack(), target);
-                Vec3d setPos = actor.headPart.getPositionVector();
+                AzOrientedBox box = AzHitboxes.getWorldBox(actor, "Head");
+                Vec3d setPos = new Vec3d(box.centerX(), box.centerY(), box.centerZ());
 
                 Vec3d relPos1 = setPos.add(1, -1.3, 2.25);
                 breath1.setPosition(relPos1.x, relPos1.y, relPos1.z);

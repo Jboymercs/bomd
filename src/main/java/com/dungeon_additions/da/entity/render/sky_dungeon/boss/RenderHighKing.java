@@ -18,8 +18,8 @@ public class RenderHighKing extends AzEntityRenderer<EntityHighKing> {
     public RenderHighKing(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityHighKing>builder($ -> MODEL_RESLOC, entity ->
                                 entity.isBloodied() ? TEXTURE_BLODDY : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_BLODDY))
+                .setRenderType(entity -> entity.isBloodied() ? RenderType.entityTranslucent(TEXTURE_BLODDY) : RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();

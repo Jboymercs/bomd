@@ -1,6 +1,6 @@
 package com.dungeon_additions.da.entity.render.sky_dungeon;
 
-import com.dungeon_additions.da.animation.AzLib.DaEntityAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.AnimatorImperialHalberd;
 import com.dungeon_additions.da.entity.sky_dungeon.EntityImperialHalberd;
 import com.dungeon_additions.da.util.ModReference;
 import mod.azure.azurelib.render.entity.AzEntityRenderer;
@@ -23,9 +23,9 @@ public class RenderImperialHalberd extends AzEntityRenderer<EntityImperialHalber
                             return contextPipeline;
                         })
 
-                        .setAnimatorProvider(() -> new DaEntityAnimator<>("imperial_halberd", false, true, "HeadJ"))
+                        .setAnimatorProvider(() -> new AnimatorImperialHalberd("imperial_halberd", false, true))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.35F)
+                        .setShadowRadius(0.65F)
                         .build()
                 , renderManager);
     }

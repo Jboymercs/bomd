@@ -1,6 +1,7 @@
 package com.dungeon_additions.da.entity.render.sky_dungeon;
 
 import com.dungeon_additions.da.animation.AzLib.DaEntityAnimator;
+import com.dungeon_additions.da.animation.AzLib.animators.AnimatorMageGargoyle;
 import com.dungeon_additions.da.entity.sky_dungeon.EntityMageGargoyle;
 import com.dungeon_additions.da.util.ModReference;
 import mod.azure.azurelib.render.entity.AzEntityRenderer;
@@ -25,9 +26,9 @@ public class RenderGargoyleMage extends AzEntityRenderer<EntityMageGargoyle> {
                             return contextPipeline;
                         })
 
-                        .setAnimatorProvider(() -> new DaEntityAnimator<>("mage_gargoyle", false, true))
+                        .setAnimatorProvider(() -> new AnimatorMageGargoyle("mage_gargoyle", false, true))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.2F)
+                        .setShadowRadius(0.4F)
                         .build()
                 , renderManager);
     }

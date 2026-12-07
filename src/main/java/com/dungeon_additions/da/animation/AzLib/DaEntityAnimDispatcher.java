@@ -74,6 +74,7 @@ public class DaEntityAnimDispatcher {
 
     public void setSpellIdle(String animationName) {
         AzCommand command = AzCommand.create(DaReferenceStrings.IDLE_FULL_CTR, animationName, AzPlayBehaviors.LOOP);
+        command.sendForEntity(mob);
     }
 
     public void handleIdleStates(boolean walking) {
@@ -131,8 +132,8 @@ public class DaEntityAnimDispatcher {
     }
 
     public void performAttack(String animationName, double animationSpeed) {
-        AzSequence sequence = AzSequence.builder().then(animationName, AzPlayBehaviors.PLAY_ONCE, props -> props.withAnimationSpeed(animationSpeed)).build();
-        AzCommand command = AzCommand.create(DaReferenceStrings.ATTACK_CTR, sequence);
+        AzSequence sequence = AzSequence.builder().play(animationName).then(animationName, AzPlayBehaviors.PLAY_ONCE, props -> props.withAnimationSpeed(animationSpeed)).build();
+        AzCommand command = AzCommand.create(DaReferenceStrings.COMBO_CTR, sequence);
         command.sendForEntity(mob);
     }
 
@@ -142,9 +143,8 @@ public class DaEntityAnimDispatcher {
     }
 
     public void performCombo(String animationName, int tickOffset, int transitionTicks) {
-        AzSequence sequence = AzSequence.builder().then(animationName, AzPlayBehaviors.PLAY_ONCE, props -> props.withStartTickOffset(tickOffset).withTransitionLength(transitionTicks)).build();
-        AzCommand command = AzCommand.create(DaReferenceStrings.COMBO_CTR, sequence);
-        command.sendForEntity(mob);
+        AzSequence sequence = AzSequence.builder().then(animationName + "t", AzPlayBehaviors.PLAY_ONCE, props -> props.withStartTickOffset(tickOffset).withTransitionLength(transitionTicks)).build();
+        AzCommand.create(DaReferenceStrings.ATTACK_CTR, sequence).sendForEntity(mob);
     }
 
     public void performCombo(String animationName, boolean loop) {

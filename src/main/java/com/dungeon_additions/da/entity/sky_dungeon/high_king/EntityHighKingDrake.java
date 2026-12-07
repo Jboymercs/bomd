@@ -1,6 +1,7 @@
 package com.dungeon_additions.da.entity.sky_dungeon.high_king;
 
 import com.dungeon_additions.da.animation.AzLib.DaEntityAnimDispatcher;
+import com.dungeon_additions.da.animation.AzLib.animator_dispatchers.ADHighDrake;
 import com.dungeon_additions.da.config.MobConfig;
 import com.dungeon_additions.da.config.ModConfig;
 import com.dungeon_additions.da.entity.ai.IAttack;
@@ -19,6 +20,10 @@ import com.dungeon_additions.da.util.*;
 import com.dungeon_additions.da.util.damage.ModDamageSource;
 import com.dungeon_additions.da.util.handlers.ParticleManager;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import mod.azure.azurelib.hitbox.AzHitbox;
+import mod.azure.azurelib.hitbox.AzHitboxHit;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.AzHitboxSet;
 import mod.azure.azurelib.util.MoveAnalysis;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -56,7 +61,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, IPitch, IEntityMultiPart, IScreenShake, IEntitySound {
+public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, IPitch, IScreenShake, IEntitySound, AzHitboxHolder {
 
     private final String ANIM_FLY_BASE = "fly";
     private final String ANIM_FLY_DRAGON = "fly_dragon";
@@ -105,29 +110,8 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
 
     private boolean switchAttacks = false;
 
-    //HitBox Parts Begin
-    private final MultiPartEntityPart[] hitboxParts;
     private final BossInfoServer bossInfo = (new BossInfoServer(this.getDisplayName(), BossInfo.Color.YELLOW, BossInfo.Overlay.NOTCHED_10));
 
-    private final MultiPartEntityPart model = new MultiPartEntityPart(this, "model", 0.0f, 0.0f);
-
-    public final MultiPartEntityPart torso = new MultiPartEntityPart(this, "torso", 3F, 2.5F);
-    public final MultiPartEntityPart neckPart1 = new MultiPartEntityPart(this, "neck_part_one", 1.0F, 1.0F);
-    public final MultiPartEntityPart neckPart2 = new MultiPartEntityPart(this, "neck_part_two", 0.8F, 0.8F);
-
-    public final MultiPartEntityPart headPart = new MultiPartEntityPart(this, "head_part", 1.5F, 1.25F);
-
-    public final MultiPartEntityPart tailPart1 = new MultiPartEntityPart(this, "tail_part_one", 1.1F, 1.2F);
-    public final MultiPartEntityPart legPartLeft = new MultiPartEntityPart(this, "leg_left", 1.2F, 1.7F);
-    public final MultiPartEntityPart legPartRight = new MultiPartEntityPart(this, "right_leg", 1.2F, 1.7F);
-
-    public final MultiPartEntityPart tailPart2 = new MultiPartEntityPart(this, "tail_part_two", 1.25F, 1.0F);
-
-    public final MultiPartEntityPart tailPart3 = new MultiPartEntityPart(this, "tail_part_3", 1.2F,  0.9F);
-
-    public final MultiPartEntityPart tailPart4 = new MultiPartEntityPart(this, "tail_part_4", 1.0F, 0.8F);
-
-    public final MultiPartEntityPart tailPart5 = new MultiPartEntityPart(this, "tail_part_5", 1.1F, 0.6F);
 
     //This Determines when the King is separately in Fight Mode from the Dragon, usually only used for when it's flying
     //Fight mode itself is only used for the dragon, and in combination when on the ground
@@ -145,11 +129,11 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
 
     //Pitch
     protected static final DataParameter<Float> LOOK = EntityDataManager.createKey(EntityHighKingDrake.class, DataSerializers.FLOAT);
-    private final DaEntityAnimDispatcher animator = new DaEntityAnimDispatcher(this, false);
+    private final ADHighDrake animator = new ADHighDrake(this);
     private final MoveAnalysis moveAnalysis;
 
     private Consumer<EntityLivingBase> prevAttacks;
-    private boolean isKingFightMode() {return this.dataManager.get(KING_FIGHT_MODE);}
+    public boolean isKingFightMode() {return this.dataManager.get(KING_FIGHT_MODE);}
     private void setKingFightMode(boolean value) {this.dataManager.set(KING_FIGHT_MODE, Boolean.valueOf(value));}
 
     public boolean isGrounded() {return this.dataManager.get(GROUNDED);}
@@ -181,7 +165,6 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
         this.moveHelper = new FlyingMoveHelper(this);
         this.navigator = new PathNavigateFlying(this, worldIn);
         this.setNoGravity(true);
-        this.hitboxParts = new MultiPartEntityPart[]{model, torso, neckPart1, neckPart2, headPart, tailPart1, legPartLeft, legPartRight, tailPart2, tailPart3, tailPart4, tailPart5};
         this.experienceValue = MobConfig.high_dragon_experience_value;
         this.falter_immune = true;
         this.hemorrhage_resistance = 0.94F;
@@ -200,7 +183,6 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
         this.setNoGravity(true);
         this.falter_immune = true;
         this.hemorrhage_resistance = 0.94F;
-        this.hitboxParts = new MultiPartEntityPart[]{model, torso, neckPart1, neckPart2, headPart, tailPart1, legPartLeft, legPartRight, tailPart2, tailPart3, tailPart4, tailPart5};
         this.experienceValue = MobConfig.high_dragon_experience_value;
         this.moveAnalysis = new MoveAnalysis(this);
     }
@@ -214,7 +196,6 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
         this.moveHelper = new FlyingMoveHelper(this);
         this.navigator = new PathNavigateFlying(this, worldIn);
         this.setNoGravity(true);
-        this.hitboxParts = new MultiPartEntityPart[]{model, torso, neckPart1, neckPart2, headPart, tailPart1, legPartLeft, legPartRight, tailPart2, tailPart3, tailPart4, tailPart5};
         this.experienceValue = MobConfig.high_dragon_experience_value;
         this.setSpawnLocation(pos.add(0, -25, 0));
         this.setHasSpawn(true);
@@ -267,60 +248,49 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
         this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.4D);
     }
 
-    @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        Vec3d[] avec3d = new Vec3d[this.hitboxParts.length];
-        for (int j = 0; j < this.hitboxParts.length; ++j) {
-            avec3d[j] = new Vec3d(this.hitboxParts[j].posX, this.hitboxParts[j].posY, this.hitboxParts[j].posZ);
-        }
-
-      //  this.setHitBoxPos(corePart, new Vec3d(0, 1, 0));
-        if(this.isGrounded()) {
-            this.setHitBoxPos(torso, new Vec3d(0, 1.5, 0));
-            this.setHitBoxPos(neckPart1, new Vec3d(-2.0, 2.9, 0));
-            this.setHitBoxPos(neckPart2, new Vec3d(-3.0, 2.6, 0));
-            this.setHitBoxPos(headPart, new Vec3d(-4.2, 2.1, 0));
-            this.setHitBoxPos(tailPart1, new Vec3d(2, 1.1, 0));
-            this.setHitBoxPos(legPartLeft, new Vec3d(1, 0, -1.2));
-            this.setHitBoxPos(legPartRight, new Vec3d(1, 0, 1.2));
-            this.setHitBoxPos(tailPart2, new Vec3d(3.2, 1.1, 0));
-            this.setHitBoxPos(tailPart3, new Vec3d(4.3, 1.15, 0));
-            this.setHitBoxPos(tailPart4, new Vec3d(5.4,1.1,0));
-            this.setHitBoxPos(tailPart5, new Vec3d(6.5,1, 0));
-        } else {
-            this.setHitBoxPos(torso, new Vec3d(0, 1.5, 0));
-            this.setHitBoxPos(neckPart1, new Vec3d(-2.0, 1.5, 0));
-            this.setHitBoxPos(neckPart2, new Vec3d(-3.0, 1.5, 0));
-            this.setHitBoxPos(headPart, new Vec3d(-4.2, 1.35, 0));
-            this.setHitBoxPos(tailPart1, new Vec3d(2, 1.4, 0));
-            this.setHitBoxPos(legPartLeft, new Vec3d(2.1, 0.7, 0.6));
-            this.setHitBoxPos(legPartRight, new Vec3d(2.1, 0.7, -0.6));
-            this.setHitBoxPos(tailPart2, new Vec3d(3.2, 1.4, 0));
-            this.setHitBoxPos(tailPart3, new Vec3d(4.3, 1.4, 0));
-            this.setHitBoxPos(tailPart4, new Vec3d(5.4,1.5,0));
-            this.setHitBoxPos(tailPart5, new Vec3d(6.5,1.5, 0));
-        }
-        //HitBox Positions
-
-        Vec3d knightPos = this.getPositionVector();
-        ModUtils.setEntityPosition(model, knightPos);
-
-        for (int l = 0; l < this.hitboxParts.length; ++l) {
-            this.hitboxParts[l].prevPosX = avec3d[l].x;
-            this.hitboxParts[l].prevPosY = avec3d[l].y;
-            this.hitboxParts[l].prevPosZ = avec3d[l].z;
-        }
-    }
-
-    private void setHitBoxPos(Entity entity, Vec3d offset) {
-        Vec3d lookVel = ModUtils.getLookVec((float) (this.getPitch() * 0.35), this.renderYawOffset);
-        Vec3d center = this.getPositionVector().add(ModUtils.yVec(1.2));
-
-        Vec3d position = center.subtract(ModUtils.Y_AXIS.add(ModUtils.getAxisOffset(lookVel, offset)));
-        ModUtils.setEntityPosition(entity, position);
-
-    }
+    private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+            .add("Torso", h -> h.damageMultiplier(0.7F).solid())
+            .add("LowTorso", h -> h.damageMultiplier(0.7F).solid())
+            .add("LLeg", AzHitbox.Builder::solid)
+            .add("LLegJ", AzHitbox.Builder::solid)
+            .add("LFoot", AzHitbox.Builder::solid)
+            .add("ToeL1")
+            .add("ToeL2")
+            .add("ToeL3")
+            .add("RLeg", AzHitbox.Builder::solid)
+            .add("RLegJ", AzHitbox.Builder::solid)
+            .add("RFoot", AzHitbox.Builder::solid)
+            .add("ToeR1")
+            .add("ToeR2")
+            .add("ToeR3")
+            .add("TailStart", h -> h.offset(0, -2, 0).inflate(-1).damageMultiplier(0.7F).solid())
+            .add("TailPart2", h -> h.offset(0, -2, 0).inflate(-1).damageMultiplier(0.7F).solid())
+            .add("TailPart3", h -> h.offset(0, -2, 0).inflate(-1).damageMultiplier(0.7F).solid())
+            .add("TailPart4", h -> h.offset(0, -2, 0).inflate(-1).damageMultiplier(0.7F).solid())
+            .add("TailPart5", h -> h.offset(0, -2, 0).inflate(-1).damageMultiplier(0.7F).solid())
+            .add("NeckJoint", AzHitbox.Builder::solid)
+            .add("NeckJoint2", AzHitbox.Builder::solid)
+            .add("NeckJoint3", h -> h.offset(0, -4, 0).solid())
+            .add("Head", h -> h.damageMultiplier(1.3F).solid())
+            .add("Jaw", AzHitbox.Builder::solid)
+            .add("WingJL")
+            .add("LWingJL")
+            .add("WingJR")
+            .add("LWingJR")
+            .add("TorsoBody")
+            .add("LowerTorso")
+            .add("BeltJ")
+            .add("LLeg2")
+            .add("LLegJ2")
+            .add("RightLeg")
+            .add("RLegJ2")
+            .add("HeadJ")
+            .add("LArm")
+            .add("LElbowJoint")
+            .add("RArm")
+            .add("RElbowJoint")
+            .keepEntityBox(false)
+            .build();
 
     @Override
     public void onUpdate() {
@@ -850,7 +820,7 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
         bite_continue_cast.accept(target);
     }
     private final Consumer<EntityLivingBase> bite_continue_cast = (target) -> {
-      animator.performCombo(ANIM_BITE_CAST);
+      animator.performAttack(ANIM_BITE_CAST);
       this.lockLook = false;
 
       addEvent(()-> this.lockLook = true, 17);
@@ -994,17 +964,17 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
 
             if(!this.isFullBodyUsage()) {
                 if(!this.isKingFightMode()) {
-                    animator.setCustomLowerIdle(ANIM_FLY_KING);
+                    animator.setCustomKingIdle(ANIM_FLY_KING);
                 }
-                animator.setCustomUpperWalk(ANIM_FLY_BASE);
+                animator.setCustomLowerWalk(ANIM_FLY_BASE);
             }
         } else if (this.isGrounded()) {
             if(!this.isFullBodyUsage()) {
                 boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
                 if(isMovingOnGround) {
-                    animator.setCustomUpperWalk(ANIM_GROUND_WALK);
+                    animator.setFullIdle(ANIM_GROUND_WALK);
                 } else if(!this.isFightMode()) {
-                    animator.setCustomUpperIdle(ANIM_GROUND_IDLE);
+                    animator.setFullIdle(ANIM_GROUND_IDLE);
                 }
             }
         }
@@ -1037,15 +1007,9 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
     }
 
     @Override
-    public World getWorld() {
-        return world;
+    public float onHitboxHit(AzHitboxHit hit, DamageSource source, float amount) {
+        return amount * hit.hitbox().damageMultiplier();
     }
-
-    @Override
-    public Entity[] getParts() {
-        return this.hitboxParts;
-    }
-
 
     @Override
     public final boolean attackEntityFrom(DamageSource source, float amount) {
@@ -1061,21 +1025,6 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
        return super.attackEntityFrom(source, amount);
     }
 
-
-
-    @Override
-    public boolean attackEntityFromPart(MultiPartEntityPart part, DamageSource source, float damage) {
-        if(part == this.headPart || part == this.neckPart1 || part == this.neckPart2 ||  part == this.torso || part == this.tailPart1 || part == this.tailPart2 ||
-        part == this.tailPart3 || part == this.tailPart4 || part == this.tailPart5 || part == this.legPartRight || part == this.legPartLeft) {
-            return super.attackEntityFrom(source, damage);
-        }
-        return true;
-    }
-
-    @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
 
     @Override
     public boolean canBePushed() {
@@ -1197,5 +1146,10 @@ public class EntityHighKingDrake extends EntityHighKingBoss implements IAttack, 
     @Override
     public SoundEvent getBossMusic() {
         return SoundsHandler.HIGH_DRAGON_TRACK;
+    }
+
+    @Override
+    public AzHitboxSet getHitboxSet() {
+        return HITBOXES;
     }
 }

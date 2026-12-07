@@ -478,12 +478,15 @@ public class EntityEverchosen extends EntityDarkBase implements IAttack {
                     }
                     animator.setCustomLowerWalk(ANIM_WALK_LOWER);
                 }
-            } else if(!this.isFightMode()) {
-                if(this.isGuarded() && !this.isDisabledShield()) {
-                    animator.setCustomUpperIdle(ANIM_IDLE_UPPER_GUARDED);
-                } else {
-                    animator.setCustomUpperIdle(ANIM_IDLE_UPPER);
+            } else {
+                if(!this.isFightMode()) {
+                    if (this.isGuarded() && !this.isDisabledShield()) {
+                        animator.setCustomUpperIdle(ANIM_IDLE_UPPER_GUARDED);
+                    } else {
+                        animator.setCustomUpperIdle(ANIM_IDLE_UPPER);
+                    }
                 }
+                animator.setCustomLowerIdle("idle_lower");
             }
         }
     }

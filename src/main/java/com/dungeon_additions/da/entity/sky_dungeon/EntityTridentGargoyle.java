@@ -128,6 +128,10 @@ public class EntityTridentGargoyle extends EntitySkyBase implements IAttack {
         this.hemorrhage_resistance = 0.3F;
         this.moveHelper = new FlyingMoveHelper(this);
         this.navigator = new PathNavigateFlying(this, worldIn);
+        //testing
+        ItemStack potionStack2 = new ItemStack(Items.SPLASH_POTION, 1);
+        PotionUtils.addPotionToItemStack(potionStack2, PotionTypes.LONG_WEAKNESS);
+        this.equipItemInHand(GARGOYLE_HAND.HAND, potionStack2);
         if(rand.nextInt(3) == 0) {
             int potionID = ModRand.range(1, 4);
             if(potionID == 1) {
@@ -172,7 +176,7 @@ public class EntityTridentGargoyle extends EntitySkyBase implements IAttack {
             }
 
             if(!renewSound && !this.isShootSpikes()) {
-                this.syncWingsWithSound();
+               // this.syncWingsWithSound();
                 this.renewSound = true;
             }
 

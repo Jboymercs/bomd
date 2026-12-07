@@ -79,7 +79,7 @@ public class EntityImperialSword extends EntitySkyBase implements IAttack {
     private void setStrike(boolean value) {this.dataManager.set(STRIKE, Boolean.valueOf(value));}
     private boolean isStrikeCombo() {return this.dataManager.get(STRIKE_COMBO);}
     private void setStrikeCombo(boolean value) {this.dataManager.set(STRIKE_COMBO, Boolean.valueOf(value));}
-    private boolean isShielded() {return this.dataManager.get(SHIELDED);}
+    public boolean isShielded() {return this.dataManager.get(SHIELDED);}
     private void setShielded(boolean value) {this.dataManager.set(SHIELDED, Boolean.valueOf(value));}
     private boolean isPlanted() {return this.dataManager.get(PLANTED);}
     private void setPlanted(boolean value) {this.dataManager.set(PLANTED, Boolean.valueOf(value));}
@@ -262,7 +262,7 @@ public class EntityImperialSword extends EntitySkyBase implements IAttack {
         this.setFightMode(false);
         this.setFullBodyUsage(false);
         this.setBeginPlanted(false);
-        }, 35);
+        }, 20);
     }
 
     private void endRangedMode() {
@@ -277,7 +277,7 @@ public class EntityImperialSword extends EntitySkyBase implements IAttack {
         this.setFullBodyUsage(false);
         this.setImmovable(false);
             this.setPlanted(false);
-        }, 30);
+        }, 20);
     }
 
     @Override
@@ -583,7 +583,7 @@ public class EntityImperialSword extends EntitySkyBase implements IAttack {
                         animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                     }
                 }
-                animator.setCustomLowerWalk(ANIM_WALK_LOWER);
+               // animator.setCustomLowerWalk(ANIM_WALK_LOWER);
             } else if(!this.isFightMode()) {
                 if(this.isShielded()) {
                     animator.setCustomUpperIdle(ANIM_IDLE_SHIELD);

@@ -73,11 +73,11 @@ public class AnimatorIncendium extends AzEntityAnimator<EntityIncendium> {
     @Override
     public void setCustomAnimations(EntityIncendium entity, float partialTicks) {
         super.setCustomAnimations(entity, partialTicks);
-        if (hasHead) {
             AzBakedModel model = this.context().boneCache().getBakedModel();
             AzBone head = model.getBoneOrNull(headBoneName != null ? headBoneName : "Head");
+            AzBone body = model.getBoneOrNull("Ground");
 
-            if (head == null) {
+            if (head == null || body == null) {
                 return;
             }
 
@@ -91,7 +91,6 @@ public class AnimatorIncendium extends AzEntityAnimator<EntityIncendium> {
                 head.setRotX(initial.getRotX() + headPitch * ((float) Math.PI / 180F));
                 head.setRotY(initial.getRotY() + headYaw * ((float) Math.PI / 180F));
             }
-        }
     }
 
     protected void rotateZWalk(AzBone bone, float speed, float degree, boolean invert, float offset, float weight, float flap, float flapAmount) {

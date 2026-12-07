@@ -146,9 +146,9 @@ public class EntityHighKing extends EntityHighKingBoss implements IAttack, IScre
     private void setPhaseTransition(boolean value) {this.dataManager.set(PHASE_TRANSITION, Boolean.valueOf(value));}
     public boolean isDeathBoss() {return this.dataManager.get(DEATH_BOSS);}
     private void setDeathBoss(boolean value) {this.dataManager.set(DEATH_BOSS, Boolean.valueOf(value));}
-    private boolean isBlockAction() {return this.dataManager.get(BLOCK_ACTION);}
+    public boolean isBlockAction() {return this.dataManager.get(BLOCK_ACTION);}
     private void setBlockAction(boolean value) {this.dataManager.set(BLOCK_ACTION, Boolean.valueOf(value));}
-    private boolean isBlockWithRanged() {return this.dataManager.get(BLOCK_WITH_RANGED);}
+    public boolean isBlockWithRanged() {return this.dataManager.get(BLOCK_WITH_RANGED);}
     private void setBlockWithRanged(boolean value) {this.dataManager.set(BLOCK_WITH_RANGED, Boolean.valueOf(value));}
     public boolean isDodge() {return this.dataManager.get(DODGE);}
     private void setDodge(boolean value) {this.dataManager.set(DODGE, Boolean.valueOf(value));}
@@ -249,7 +249,6 @@ public class EntityHighKing extends EntityHighKingBoss implements IAttack, IScre
         this.setSummonBoss(true);
         this.setFightMode(true);
         this.setFullBodyUsage(true);
-        animator.performAttack(ANIM_SUMMON);
         this.setImmovable(true);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 120);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 160);
@@ -1872,13 +1871,21 @@ public class EntityHighKing extends EntityHighKingBoss implements IAttack, IScre
 
     @Override
     public void updateAnimations() {
-        if(!this.isFullBodyUsage() && !this.isDeathBoss()) {
+        //summon and death states
+        if(this.isSummonBoss()) {
+            animator.performAttack(ANIM_SUMMON);
+        }
+        if(this.isDeathBoss()) {
+            animator.performAttack(ANIM_DEATH);
+        }
+        //time to convert to dynamic!
+        if(!this.isFullBodyUsage() && !this.isDeathBoss() && !this.isSummonBoss()) {
                 if(!this.isFightMode() && !this.isBlockAction() && !this.isBlockWithRanged()) {
                     animator.setCustomUpperIdle(ANIM_IDLE);
                 }
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
             if(isMovingOnGround) {
-                animator.setCustomLowerWalk(ANIM_WALK_LOWER);
+              //  animator.setCustomLowerWalk(ANIM_WALK_LOWER);
             }
         }
     }
@@ -1975,7 +1982,7 @@ public class EntityHighKing extends EntityHighKingBoss implements IAttack, IScre
 
     private void doBlockAction() {
         this.setBlockAction(true);
-        animator.setStateAnim(ANIM_BLOCK);
+        animator.performAttack(ANIM_BLOCK);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 5);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 22);
         addEvent(()-> {
@@ -1986,7 +1993,7 @@ public class EntityHighKing extends EntityHighKingBoss implements IAttack, IScre
 
     private void doBlockActionWithAttack(EntityLivingBase target) {
         this.setBlockWithRanged(true);
-        animator.setStateAnim(ANIM_BLOCK_RANGED);
+        animator.performAttack(ANIM_BLOCK_RANGED);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 5);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 22);
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_CLAW_DRAW, 1.0f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 32);
@@ -2037,7 +2044,6 @@ public class EntityHighKing extends EntityHighKingBoss implements IAttack, IScre
             this.clearEvents();
         }
         this.setDeathBoss(true);
-        animator.setStateAnim(ANIM_DEATH);
         this.setImmovable(true);
         this.lockLook = true;
         addEvent(()-> this.playSound(SoundsHandler.HIGH_KING_ARMOR_MOVEMENT, 0.5f, 0.8f / (rand.nextFloat() * 0.4f + 0.2f)), 5);

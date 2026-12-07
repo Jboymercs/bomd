@@ -19,8 +19,8 @@ public class RenderDarkSorcerer extends AzEntityRenderer<EntityDarkSorcerer> {
     public RenderDarkSorcerer(RenderManager renderManager) {
         super(AzEntityRendererConfig.<EntityDarkSorcerer>builder($ -> MODEL_RESLOC, entity ->
                                 entity.isSummonMinion() ? TEXTURE_FACELESS : TEXTURE)
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE))
-                        .setRenderType(RenderType.entityTranslucent(TEXTURE_FACELESS))
+                .setRenderType(entity -> entity.isSummonMinion() ? RenderType.entityTranslucent(TEXTURE_FACELESS) : RenderType.entityTranslucent(TEXTURE))
+                .setTranslucencySorting(true)
                         .setRenderEntry(contextPipeline -> {
 
                             contextPipeline.animatable().updateAnimations();

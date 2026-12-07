@@ -28,7 +28,7 @@ public class RenderIncendium extends AzEntityRenderer<EntityIncendium> {
 
                         .setAnimatorProvider(() -> new AnimatorIncendium("incendium", false, true, "HeadJ"))
                         .addRenderLayer(new AzAutoGlowingLayer<>())
-                        .setShadowRadius(0.35F)
+                        .setShadowRadius(0.5F)
                         .build()
                 , renderManager);
     }

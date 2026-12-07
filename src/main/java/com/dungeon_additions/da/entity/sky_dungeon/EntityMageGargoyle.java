@@ -108,7 +108,7 @@ public class EntityMageGargoyle extends EntitySkyBase implements  IAttack {
     @Override
     public void initEntityAI() {
         super.initEntityAI();
-        this.tasks.addTask(4, new EntityAIMageGargoyle<EntityMageGargoyle>(this, 1.0D, 40, 20, 0.2F));
+        this.tasks.addTask(4, new EntityAIMageGargoyle<EntityMageGargoyle>(this, 1.0D, 40, 20, 0.35F));
         this.tasks.addTask(6, new EntityAIWanderAvoidWater(this, 0.75D));
         this.tasks.addTask(7, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<EntityPlayer>(this, EntityPlayer.class, 1, true, false, null));
@@ -238,7 +238,7 @@ public class EntityMageGargoyle extends EntitySkyBase implements  IAttack {
         addEvent(()-> {
             this.setImmovable(false);
         this.setFightMode(false);
-        }, 55);
+        }, 45);
     };
 
     private final Consumer<EntityLivingBase> swing_alternative = (target) -> {
@@ -273,7 +273,7 @@ public class EntityMageGargoyle extends EntitySkyBase implements  IAttack {
       addEvent(()-> {
           this.setImmovable(false);
         this.setFightMode(false);
-      }, 55);
+      }, 45);
     };
 
     @Override
@@ -283,7 +283,10 @@ public class EntityMageGargoyle extends EntitySkyBase implements  IAttack {
         }
         if(!this.isFightMode() && !this.isHanging()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
-            animator.handleIdleStates(isMovingOnGround);
+            if(!isMovingOnGround) {
+                animator.setCustomUpperIdle(ANIM_IDLE);
+            }
+           // animator.handleIdleStates(isMovingOnGround);
         }
     }
 

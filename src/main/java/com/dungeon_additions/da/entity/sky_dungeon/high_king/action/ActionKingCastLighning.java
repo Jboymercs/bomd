@@ -5,6 +5,8 @@ import com.dungeon_additions.da.entity.sky_dungeon.high_king.EntityHighKingDrake
 import com.dungeon_additions.da.util.ModRand;
 import com.dungeon_additions.da.util.ModUtils;
 import com.dungeon_additions.da.util.handlers.SoundsHandler;
+import mod.azure.azurelib.hitbox.AzHitboxes;
+import mod.azure.azurelib.hitbox.AzOrientedBox;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.util.math.BlockPos;
@@ -16,7 +18,8 @@ public class ActionKingCastLighning implements IActionDrake{
     @Override
     public void performAction(EntityHighKingDrake actor, EntityLivingBase target) {
         //King Spawn Lightning Bolt
-        Vec3d setPos = actor.headPart.getPositionVector().add(1.5, 3.5, 0);
+        AzOrientedBox box = AzHitboxes.getWorldBox(actor, "Head");
+        Vec3d setPos = new Vec3d(box.centerX(), box.centerY(), box.centerZ());
         EntityLightningBolt lightningBolt = new EntityLightningBolt(actor.world, setPos.x, setPos.y, setPos.z, true);
         actor.world.spawnEntity(lightningBolt);
 

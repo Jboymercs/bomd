@@ -447,7 +447,7 @@ public class EntityImperialHalberd extends EntitySkyBase implements IAttack {
                 if(!this.isFightMode()) {
                     animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                 }
-                animator.setCustomLowerWalk(ANIM_WALK_LOWER);
+                //animator.setCustomLowerWalk(ANIM_WALK_LOWER);
             } else if(!this.isFightMode()) {
                 animator.setCustomUpperIdle(ANIM_IDLE);
             }

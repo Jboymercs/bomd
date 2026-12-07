@@ -1280,7 +1280,7 @@ public class EntityDauntless extends EntityDarkBase implements IPitch, IAttack, 
     private final Consumer<EntityLivingBase> rage_loop = (target) -> {
       this.setFightMode(true);
       this.setRageLoop(true);
-      animator.performAttack(ANIM_RAGE_LOOP);
+      animator.performAttack(ANIM_RAGE_LOOP, true);
       this.HoverTimeIncrease = 4;
         this.playSound(SoundsHandler.DAUNTLESS_YELL, 1.5f, 0.7f / (rand.nextFloat() * 0.4f + 0.6f));
       addEvent(()-> {

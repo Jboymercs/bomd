@@ -165,6 +165,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
     public void onUpdate() {
         super.onUpdate();
         this.shakeTime--;
+        this.moveAnalysis.update();
 
         EntityLivingBase target = this.getAttackTarget();
 
@@ -308,7 +309,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
     private final Consumer<EntityLivingBase> swing_hammer = (target) -> {
         this.setFightMode(true);
         if(this.isPerformingCombo()) {
-            animator.performCombo(ANIM_SWING_HAMMER, 5 ,5);
+            animator.performCombo(ANIM_SWING_HAMMER, 5 ,10);
         } else {
             animator.performAttack(ANIM_SWING_HAMMER);
         }
@@ -349,7 +350,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
     private final Consumer<EntityLivingBase> swing_hammer_two = (target) -> {
       this.setFightMode(true);
       if(this.isPerformingCombo()) {
-           animator.performCombo(ANIM_SWING_HAMMER_TWO, 5, 5);
+           animator.performCombo(ANIM_SWING_HAMMER_TWO, 5, 10);
       } else {
           animator.performAttack(ANIM_SWING_HAMMER_TWO);
       }
@@ -390,7 +391,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
     private final Consumer<EntityLivingBase> heavy_swing = (target) -> {
       this.setFightMode(true);
       if(this.isPerformingCombo()) {
-          animator.performCombo(ANIM_HEAVY_SWING, 5, 5);
+          animator.performCombo(ANIM_HEAVY_SWING, 5, 10);
       } else {
           animator.performAttack(ANIM_HEAVY_SWING);
       }
@@ -435,7 +436,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
     private final Consumer<EntityLivingBase> overhead_swing = (target) -> {
       this.setFightMode(true);
       if(this.isPerformingCombo()) {
-          animator.performCombo(ANIM_OVERHEAD_SWING, 5, 5);
+          animator.performCombo(ANIM_OVERHEAD_SWING, 5, 10);
       } else {
           animator.performAttack(ANIM_OVERHEAD_SWING);
       }
@@ -463,7 +464,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
 
     private final Consumer<EntityLivingBase> cast_projectile = (target) -> {
       if(this.isPerformingCombo()) {
-       animator.performCombo(ANIM_CAST_PROJECTILE, 5, 5);
+       animator.performCombo(ANIM_CAST_PROJECTILE, 5, 10);
       } else {
           animator.performAttack(ANIM_CAST_PROJECTILE);
       }
@@ -526,7 +527,7 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
     @Override
     public void updateAnimations() {
         if(this.isHammerLoop()) {
-            animator.performAttack(ANIM_HAMMER_JUMP_LOOP);
+            animator.performAttack(ANIM_HAMMER_JUMP_LOOP, true);
         }
         if(!this.isFullBodyUsage()) {
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && this.onGround;
@@ -535,8 +536,11 @@ public class EntityEverchosenHammer extends EntityDarkBase implements IAttack, I
                     animator.setCustomUpperWalk(ANIM_WALK_UPPER);
                 }
                 animator.setCustomLowerWalk(ANIM_WALK_LOWER);
-            } else if(!this.isFightMode()) {
-                animator.setCustomUpperIdle(ANIM_IDLE_UPPER);
+            } else {
+                if(!this.isFightMode()) {
+                    animator.setCustomUpperIdle(ANIM_IDLE_UPPER);
+                }
+                animator.setCustomLowerWalk("idle_lower");
             }
         }
     }

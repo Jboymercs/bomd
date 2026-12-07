@@ -81,7 +81,7 @@ public class EntityAIMageGargoyle <T extends EntityMageGargoyle & IAttack> exten
 
     public void move(EntityLivingBase target, double distSq, boolean canSee) {
         if(!entity.lockLook) {
-            if(canSee && distSq < 25) {
+            if(canSee && distSq < 100) {
                 //when close the gargoyle will engage in melee combat
                 this.entity.getNavigator().clearPath();
                 this.entity.faceEntity(target, this.lookSpeed, this.lookSpeed);

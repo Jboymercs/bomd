@@ -142,6 +142,7 @@ public class EntityDarkVoid extends EntityDarkBase implements IScreenShake {
 
     private void summonObject() {
         this.setSummonObject(true);
+        this.setFightMode(true);
         animator.setStateAnim(ANIM_SUMMON_OBJECT);
         this.setHiddenIdle(false);
         this.setShaking(true);
@@ -149,14 +150,17 @@ public class EntityDarkVoid extends EntityDarkBase implements IScreenShake {
         addEvent(()-> {
             this.setShaking(false);
             this.setSummonObject(false);
+            this.setFightMode(false);
         }, 50);
     }
 
     private void killObject(boolean remove) {
         this.setKillObject(true);
+        this.setFightMode(true);
         animator.setStateAnim(ANIM_KILL_OBJECT);
         addEvent(()-> {
             this.setKillObject(false);
+            this.setFightMode(false);
             if(remove) {
                 this.setDead();
             } else {
@@ -167,10 +171,12 @@ public class EntityDarkVoid extends EntityDarkBase implements IScreenShake {
 
     private void turnObjectTooPlane() {
         this.setCubeToPlane(true);
+        this.setFightMode(true);
         animator.setStateAnim(ANIM_CUBE_TO_PLANE);
         this.HoverTimeIncrease = 20;
         this.playSound(SoundsHandler.DAUNTLESS_PREPARE_SPELL, 2.0f, 1.0f);
         addEvent(()-> {
+            this.setFightMode(false);
             this.setCubeToPlane(false);
             this.setIsCube(false);
         }, 60);
